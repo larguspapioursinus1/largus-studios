@@ -1,5 +1,5 @@
-# Largus for hosts
+# Largus International, public page
 
-Public front page: a full example, easy questions, an email with the answers. Plain files, no build, no keys, no server.
+A villa example, nine kinds of business, easy questions and an email with the answers. Plain files, no build, no keys, no server.
 
-Render: New, Static Site, repository largus-studios. Build command empty, publish directory `hosts`.
+Render: Static Site, repository largus-studios, build command empty, publish directory `hosts`.

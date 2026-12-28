@@ -14,7 +14,7 @@ window.Keeper = {
     const big = t.match(/\b(the best|world[- ]class|number one|#1|unbeatable|guaranteed?|perfect for everyone|only \d+ (left|rooms? left)|book now before|selling fast)\b/i); big ? add('fix', 'A claim you cannot prove or a push: “' + big[0] + '”.') : add('ok', 'No boasting and no pressure.');
     const brand = t.match(/\b(waldorf|astoria|hilton|marriott|ritz|hyatt|four seasons|airbnb)\b/i); brand ? add('fix', 'It names another brand: “' + brand[0] + '”.') : add('ok', 'No other brand is used.');
     /★|⭐|\b5 stars\b/i.test(t) ? add('you', 'There are stars or reviews. Keep only real ones, with permission.') : add('ok', 'No invented reviews.');
-    if (c?.kind === 'stay') { const p = String(c.facts?.price || '').match(/\d+/)?.[0]; if (p) t.includes(p) ? add('ok', 'Your price of $' + p + ' is on the page.') : add('fix', 'Your price of $' + p + ' is not on the page.'); /permit|licen[cs]e|certificate|registration/i.test(t) ? add('ok', 'There is a place for your permit number.') : add('fix', 'There is no place for the permit number.'); /tax/i.test(t) ? add('ok', 'Taxes are mentioned.') : add('fix', 'Taxes are not mentioned.'); }
+    if (c?.kind === 'stay') { const p = String(c.facts?.price || '').match(/\d+/)?.[0]; if (p) t.replace(/(\d),(?=\d{3})/g, '$1').includes(p) ? add('ok', 'Your price of $' + p + ' is on the page.') : add('fix', 'Your price of $' + p + ' is not on the page.'); /permit|licen[cs]e|certificate|registration/i.test(t) ? add('ok', 'There is a place for your permit number.') : add('fix', 'There is no place for the permit number.'); /tax/i.test(t) ? add('ok', 'Taxes are mentioned.') : add('fix', 'Taxes are not mentioned.'); }
     return r;
   },
   /* The records of a company. Returns what to mend. */
