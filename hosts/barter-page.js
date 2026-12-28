@@ -1,0 +1,5 @@
+/* The small try-out on the page of LargusBarterBot: the same rules as in the app. */
+{ const $ = i => document.getElementById(i), T = TIDY, e = (t, x) => { const n = document.createElement(t); if (x !== undefined) n.textContent = x; return n; }, NAME = [[/^(i can( give| do)?|i give|give)$/i, 'You give'], [/^(i need|need|looking for)$/i, 'You need'], [/^(where|place|town)$/i, 'Where', 1], [/^(when|time|day)$/i, 'When']];
+  const go = () => { const d = e('dl'), g = []; for (const l of $('in').value.split('\n')) { const m = l.match(/^\s*([\p{L} ]{2,20}?)\s*[:=]\s*(.*)$/u), k = m && NAME.find(n => n[0].test(m[1].trim())); if (k) g.push([k[1], m[2], k[2]]); else if (l.trim()) g.length ? g.at(-1)[1] += '\n' + l : g.push(['You say', l]); }
+    for (const [t, x, town] of g) { const i = town ? [T.place(x)] : T.list(x), dd = e('dd'); d.append(e('dt', t)); if (i.filter(Boolean).length > 1) { const u = e('ul'); for (const y of i) u.append(e('li', y)); dd.append(u); } else dd.textContent = i[0] || 'Not given yet'; d.append(dd); } $('ou').replaceChildren(g.length ? d : e('p', 'Type something in the box.')); };
+  $('in').oninput = go; go(); }
