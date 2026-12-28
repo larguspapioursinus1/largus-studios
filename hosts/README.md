@@ -1,5 +1,8 @@
-# Largus International, public page
+# Largus International, public site
 
-A villa example, nine kinds of business, easy questions and an email with the answers. Plain files, no build, no keys, no server.
+One idea per screen: a picture, a name, a line, two buttons. The walk-through with Largus is one switch in the bar at the bottom.
 
-Render: Static Site, repository largus-studios, build command empty, publish directory `hosts`.
+- `index.html`, `site.js`: the front page and the questions. `words.js`: everything he says.
+- `voice/`: his recordings, made with Kokoro (Apache 2.0), voice am_onyx. Change a text in `words.js` and its recording together.
+- `morning-tide.html`, `plan.html`: the example and its plan.
+- No keys, no cookies, no build. Render: Static Site, publish directory `hosts`.

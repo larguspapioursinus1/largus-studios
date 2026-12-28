@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://largus-studios.onrender.com/sitemap.xml
