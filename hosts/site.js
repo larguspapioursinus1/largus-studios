@@ -6,7 +6,7 @@
 
   /* ---- his voice: one player for the talk and the questions ---- */
   const A = new Audio(); A.preload = 'none'; let after = null, token = 0, now = '';
-  const say = (k, done) => { const me = ++token; after = () => { if (me === token) done?.(); }; now = k; A.src = 'voice/' + k + '.mp3'; return A.play().catch(e => { if (me === token && e.name !== 'AbortError') { after = null; if (on) wait('The sound did not start. You can read along.'); } }); };
+  const say = (k, done) => { const me = ++token; after = () => { if (me === token) done?.(); }; now = k; A.src = 'voice/' + k + '.mp3'; return A.play().catch(e => { if (me === token && e.name !== 'AbortError') { after = null; if (on) wait('The sound did not start. You can read along.'), Q.rec('error', 'his voice did not start'); } }); };
   const hush = () => { token++; after = null; A.pause(); }; A.onended = () => after?.();
 
   /* ---- the talk. He says one thing, asks, and waits as long as it takes. He never goes on by himself. ---- */
@@ -16,7 +16,7 @@
   const TOP = { example: ['Examples', /example|sample|show me|look like/], price: ['The price', /cost|price|much|dollar|expensive|month/], how: ['How it works', /how (does|do|long|will)|work|step|begin|start/] };
   const KIND = [['guest', /guest ?house|hostel|\bb ?(and|&) ?b\b|hotel|lodge/], ['house', /house|villa|apartment|airbnb|cabin|condo|home to rent/], ['cars', /\bcars?\b|vehicle|rental/], ['food', /restaurant|caf|food|\bbar\b|bakery|kitchen|cook/], ['hair', /barber|salon|hair|nail|beauty/], ['tours', /tour|guide|trip|excursion/], ['funeral', /funeral|morgue|mortuary/], ['shop', /shop|store|sell|boutique/]];
   const stay = () => TR[trade][1];
-  const more = () => [...Object.keys(TOP).filter(k => k !== node).map(k => [(seen.has(k) ? '✓ ' : '') + TOP[k][0], () => tell(k)]), ['A question', () => tell('ask')], ['Make mine, free', () => open(true), 1], ...(trail.length ? [['One step back', () => { const k = trail.pop(); tell(k, 'step'); }]] : [])];
+  const more = () => [...Object.keys(TOP).filter(k => k !== node).map(k => [(seen.has(k) ? '✓ ' : '') + TOP[k][0], () => tell(k), k === next() ? 'sug' : 0]), ['A question', () => tell('ask')], ['Make mine, free', () => open(true), 1], ...(trail.length ? [['One step back', () => { const k = trail.pop(); Q.rec('step', 'went one step back'); tell(k, 'step'); }]] : [])];
   const online = (k, t) => { v.online = t; tell(k); };
   function replies(k) {
     if (k === 'yes') return Object.entries(TR).map(([a, t]) => [t[0], () => choose(a)]);
@@ -25,13 +25,13 @@
     const m = more(); if (k === 'example') m.unshift(...window.EX[trade].map(e => [e.name, () => view(e), 1])); if (k === 'a-unknown') m.unshift(['Email my question', 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked), 1]); return m;
   }
   let asked = '';
-  const chip = ([t, f, strong]) => { const c = strong ? 'main' : ''; if (typeof f === 'string') return ce('a', { textContent: t, href: f, className: c, }); const b = ce('button', { type: 'button', textContent: t, className: c }); b.onclick = f; return b; };
+  const chip = ([t, f, strong]) => { const c = strong === 'sug' ? 'sug' : strong ? 'main' : ''; if (typeof f === 'string') return ce('a', { textContent: t, href: f, className: c, }); const b = ce('button', { type: 'button', textContent: t, className: c }); b.onclick = f; return b; };
   const state = t => { $('st').textContent = t; };
-  function wait(t) { clearTimeout(slow); $('again').textContent = 'Say it again'; $('again').hidden = !voice; state(t || 'Your turn'); slow = setTimeout(() => state('Take your time. I am here.'), 30000); }
+  function wait(t) { clearTimeout(slow); $('again').textContent = 'Say it again'; $('again').hidden = !voice; state(t || 'Your turn'); slow = setTimeout(() => { state('Take your time. I am here.'); if (on && !stack.length) Q.rec('slow', 'waited 30 seconds'); }, 30000); }
   function speak(k = node) { clearTimeout(slow); if (!voice) { hush(); wait(); return; } $('again').hidden = false; $('again').textContent = 'Pause'; state('Speaking'); say(k, () => wait()); }
   function tell(k, how) {
-    stopEar(); if (!how && node && node !== k) trail.push(node); on = true; node = k; seen.add(k); heard = voice; document.body.classList.add('tour'); $('idle').hidden = true; $('talk').hidden = false; $('barw').hidden = false; w2.start();
-    $('cap').textContent = k === 'example' ? 'Here are three examples for a business like yours. We made them up. Open one. To come back, tap three times, or tap Back to Largus.' : W[k]; $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
+    stopEar(); if (!how && node && node !== k) trail.push(node); on = true; node = k; seen.add(k); if (how !== 'back') Q.rec('talk', 'Largus said: ' + W[k].slice(0, 44) + '…'); heard = voice; document.body.classList.add('tour'); $('idle').hidden = true; $('talk').hidden = false; $('barw').hidden = false; w2.start();
+    $('cap').textContent = k === 'example' ? 'Here are three examples for a business like yours. We made them up. Open one. “Back to Largus” brings you back, and three taps show you the map.' : W[k]; $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
     if (PLACE[k]) $(PLACE[k]).scrollIntoView(); else if (k === 'yes' || k.startsWith('see-')) scrollTo({ top: 0 });
     if (how === 'back') { speak('back'); if (!voice) state('Welcome back'); } else speak();
   }
@@ -46,7 +46,7 @@
     if (node.startsWith('see-')) { if (/nothing|none|^no\b|not yet/.test(s)) return online('r-none', 'nothing yet'); if (/instagram|facebook|social|tiktok|whatsapp/.test(s)) return online('r-social', 'social media'); if (/^yes|website|site/.test(s)) return online('r-site', 'a website'); }
     const q = QA.find(x => x[2].test(s)); if (q) return tell(q[0]); const p = Object.keys(TOP).find(k => TOP[k][1].test(s)); if (p) return tell(p);
     if (/make mine|ready|^yes/.test(s)) return open(true); if (/^no\b|bye|thank/.test(s)) return tell('start');
-    if (node === 'yes') return choose('other'); tell('a-unknown');
+    if (node === 'yes') return choose('other'); Q.rec('unknown', asked.slice(0, 120)); tell('a-unknown');
   }
   /* ---- his ear: the browser's own speech recognition, only after a tap ---- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let ear = null;
@@ -62,7 +62,7 @@
   $('own').onfocus = () => { if (!A.paused) { hush(); } wait(); }; $('ownf').onsubmit = e => { e.preventDefault(); understand($('own').value); };
   $('again').onclick = () => { if ($('again').textContent === 'Pause') { A.pause(); clearTimeout(slow); $('again').textContent = 'Go on'; state('Paused'); } else if ($('again').textContent === 'Go on') { $('again').textContent = 'Pause'; state('Speaking'); A.play().catch(() => wait()); } else { stopEar(); speak(); } };
   $('vo').onclick = () => { voice = heard = !voice; $('vo').textContent = voice ? 'Voice: on' : 'Voice: off'; $('vo').setAttribute('aria-pressed', voice); speak(); };
-  $('end').onclick = () => { rest('Go on with Largus', 'Or tap three times anywhere'); $('go').focus({ preventScroll: true }); };
+  $('end').onclick = () => { rest('Go on with Largus', 'Tap three times for the map'); $('go').focus({ preventScroll: true }); };
   $('go').onclick = () => tell(node || 'yes', 'step');
   new ResizeObserver(() => { document.body.style.paddingBottom = $('bar').offsetHeight + 'px'; }).observe($('bar'));
 
@@ -77,28 +77,77 @@
   /* ---- what is your business ---- */
   $('pick').append(...Object.entries(TR).map(([k, t]) => { const b = ce('button', { type: 'button', textContent: t[0] }); b.dataset.k = k; b.onclick = () => { trade = k; scene(); b.scrollIntoView({ inline: 'center', block: 'nearest' }); }; return b; }));
   const scene = () => { $('see').textContent = W['see-' + trade]; for (const b of $('pick').children) b.setAttribute('aria-pressed', b.dataset.k === trade); $('exh').textContent = 'Three examples: ' + TR[trade][0].toLowerCase(); $('kind').value = trade; $('cards').replaceChildren(...window.EX[trade].map(e => { const b = ce('button', { type: 'button', className: 'card' }), p = ce('span', { className: 'pic' }); if (e.img) p.append(ce('img', { src: e.img, alt: '', loading: 'lazy' })); else p.innerHTML = EXART(e); b.append(p, ce('b', { textContent: e.name }), ce('span', { textContent: e.head })); b.onclick = () => view(e); return b; })); };
+  $('signs').append(...[['𓊖', 'Town', ['food', 'shop', 'cars', 'tours']], ['𓉐', 'House', ['house', 'guest']], ['𓀀𓀁𓏥', 'People', ['hair', 'funeral', 'other']]].map(([g, t, l]) => { const s = ce('span', { className: 's', textContent: g }); s.setAttribute('aria-hidden', true); return ce('div', {}, s, ce('h3', { textContent: t }), ...l.map(k => { const b = ce('button', { type: 'button', textContent: TR[k][0] }); b.onclick = () => { trade = k; chosen = true; scene(); $('example').scrollIntoView(); }; return b; })); }));
   $('kind').append(...Object.entries(TR).map(([k, t]) => ce('option', { value: k, textContent: t[0] }))); $('kind').onchange = () => { trade = $('kind').value; chosen = true; scene(); }; scene();
   const bar = () => $('top').classList.toggle('s', scrollY > innerHeight * .72); addEventListener('scroll', bar, { passive: true }); bar();
 
-  /* ---- the way back. An example and the questions open on top of the talk, so his place is kept.
-     Back button of the phone, Esc, the button or three taps anywhere: all return to the same point. ---- */
-  const vw = $('vw'), ask = $('ask'); let swap = false; history.scrollRestoration = 'manual'; if (history.state?.l) history.replaceState(null, '');
-  const over = d => { stopEar(); hush(); wait(); if (!history.state?.l) history.pushState({ l: 1 }, ''); if (!d.open) d.showModal(); };
+  /* ---- the way back. An example, the questions and the map open on top of the talk, so his place is kept.
+     The phone's back button, Esc and the buttons all go one layer back. Three taps open the map. ---- */
+  const vw = $('vw'), ask = $('ask'), map = $('map'), spot = $('spot'), qa = $('qa'), stack = [], quiet = new Set(); let pending = null; history.scrollRestoration = 'manual'; if (history.state?.l) history.replaceState(null, '');
+  const over = d => { stopEar(); hush(); wait(); if (d.open) return; stack.push(d); history.pushState({ l: stack.length }, ''); d.showModal(); };
+  const layer = (d, after) => { d.onclose = () => { if (quiet.delete(d)) return; if (stack.at(-1) === d) { stack.pop(); history.back(); } after(); }; };
+  addEventListener('popstate', () => { if (pending) { const f = pending; pending = null; f(); return; } while (stack.length > (history.state?.l || 0)) stack.pop().close(); });
+  /* close everything, then do the next thing */
+  const clear = f => { const n = stack.length; if (hi.open) { on = true; leave(); } if (!n) { f(); return; } for (const d of stack.splice(0).reverse()) { quiet.add(d); d.close(); } $('vwf').replaceChildren(); w3.stop(); hush(); pending = f; history.go(-n); };
   const resume = () => { if (node) tell(node, 'back'); else rest('Talk with Largus', 'I am here whenever you need me'); };
-  const closed = () => { if (swap) { swap = false; return; } if (history.state?.l) history.back(); resume(); };
-  addEventListener('popstate', () => { for (const d of [vw, ask]) if (d.open) d.close(); });
-  const comeback = () => { if (hi.open) return; if (vw.open) vw.close(); else if (ask.open) ask.close(); else tell(node || 'yes', node ? 'back' : ''); };
-  const triple = doc => { let n = 0, t = 0, x = 0, y = 0; doc.addEventListener('pointerup', e => { if (e.button || e.target.closest?.('input,textarea,select,button,a,summary,label')) { n = 0; return; } n = e.timeStamp - t < 600 && Math.hypot(e.clientX - x, e.clientY - y) < 60 ? n + 1 : 1; t = e.timeStamp; x = e.clientX; y = e.clientY; if (n === 3) { n = 0; doc.getSelection()?.removeAllRanges(); comeback(); } }); };
-  triple(document);
+
+  /* ---- three taps: he numbers them where they land, then opens the map ---- */
+  const ring = (x, y, n) => { const r = ce('div', { className: 'ring' }, ce('b', { textContent: n })); if (n === 2) r.append(ce('span', { textContent: 'Once more for the map' })); r.style.left = Math.max(104, Math.min(innerWidth - 104, x)) + 'px'; r.style.top = y + 'px'; (stack.at(-1) || (hi.open ? hi : document.body)).append(r); setTimeout(() => r.remove(), 1300); };
+  const triple = doc => { let tp = 0, n = 0, t = 0, x = 0, y = 0; doc.addEventListener('pointerup', e => { if (map.open || spot.open || qa.open || e.button || e.target.closest?.('input,textarea,select,button,a,summary,label')) { n = 0; return; } n = e.timeStamp - t < 800 && Math.hypot(e.clientX - x, e.clientY - y) < 70 ? n + 1 : 1; t = e.timeStamp; x = e.clientX; y = e.clientY; if (n > 1) ring(x, y, n); else { clearTimeout(tp); const q = e.target; tp = setTimeout(() => Q.tap(q), 900); } if (n > 1) clearTimeout(tp); if (n === 3) { n = 0; doc.getSelection()?.removeAllRanges(); Q.rec('lost', 'tapped three times'); setTimeout(openMap, 260); } }); };
+
+  /* ---- the map: every checkpoint, where you are, what is done, what he suggests ---- */
+  const POINTS = [['yes', 'Your business', 'Tell Largus what you do'], ['example', 'Examples', 'Three websites like yours'], ['price', 'The price', 'From $20 a month, first draft free'], ['how', 'How it works', 'Four steps to going online'], ['ask', 'Questions', 'Photos, Airbnb, your details'], ['mine', 'Make mine', 'Seven short questions, then your draft']];
+  const here = () => { const d = stack.find(x => x === vw || x === ask); if (d === vw && cur?.id) return 'example'; if (d === ask) return 'mine'; if (!node) return ''; if (node.startsWith('see-') || node.startsWith('r-')) return 'yes'; if (node.startsWith('a-')) return 'ask'; return node; };
+  const next = () => { const h = here(), l = POINTS.map(p => p[0]).filter(k => k !== 'ask'), a = l.indexOf(h); return l.slice(a + 1).find(k => !seen.has(k)) || l.find(k => !seen.has(k) && k !== h) || 'mine'; };
+  const spotName = () => { const d = stack.find(x => x === vw || x === ask); if (d === vw) return $('vwn').textContent; if (d === ask) return 'question ' + (i + 1) + ', “' + lastq + '”'; const p = POINTS.find(x => x[0] === here()); return p ? p[1] : 'the front page'; };
+  function openMap() {
+    const h = here(), s = next(); if (h) seen.add(h); $('mapw').textContent = 'You are at: ' + spotName();
+    $('points').replaceChildren(...POINTS.map(([k, t, d], n) => { const c = k === h ? 'here' : k === s ? 'sug' : seen.has(k) ? 'done' : '', b = ce('button', { type: 'button', className: c }, ce('i', { textContent: c === 'done' ? '✓' : n + 1 }), ce('span', {}, ce('b', { textContent: t }), ce('small', { textContent: d }))); if (c) b.append(ce('em', { textContent: { here: 'You are here', sug: 'I suggest this', done: 'Seen' }[c] })); b.onclick = () => { Q.rec('map', 'went to ' + t); if (k === h) { map.close(); return; } clear(() => k === 'mine' ? open(chosen) : tell(k)); }; return ce('li', {}, b); }));
+    $('mapgo').textContent = h ? 'Go on where I was' : 'Close the map'; over(map); if (voice) say('map');
+  }
+  layer(map, () => { hush(); if (!stack.length && node && on) { state('Your turn'); } });
+  $('mapgo').onclick = () => map.close(); for (const b of document.querySelectorAll('[data-map]')) b.onclick = () => { Q.rec('map', 'opened with the button'); openMap(); };
+
+  /* ---- markers on the page itself, one at a time ---- */
+  const MARKS = [['pick', 'Choose your business here. The story and the examples follow your choice.'], ['cards', 'Three examples. Tap one to open it. On a phone, swipe sideways for more.'], ['price', 'This is what it costs. The first draft is free.'], ['go', 'This starts Largus. He asks, and waits for you.'], ['bm', 'Ready? This starts your free draft.']]; let mk = 0;
+  function mark() {
+    const [id, t] = MARKS[mk], e = id === 'price' ? $('price').querySelector('.big') : $(id); if (id === 'go' || id === 'bm') { } else if (id === 'pick') scrollTo({ top: 0, behavior: 'instant' }); else e.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (id === 'price' || id === 'cards') scrollBy({ top: -30, behavior: 'instant' });
+    const r = e.getBoundingClientRect(), b = $('hole'), top = Math.max(6, r.top - 8), bot = Math.min(innerHeight - 6, r.bottom + 8, top + innerHeight * .55), l = Math.max(6, r.left - 8), rt = Math.min(innerWidth - 6, r.right + 8); Object.assign(b.style, { top: top + 'px', left: l + 'px', width: rt - l + 'px', height: bot - top + 'px' }); $('dot').textContent = mk + 1;
+    $('mt').textContent = t; $('mn').textContent = mk + 1 + ' of ' + MARKS.length; $('mx').textContent = mk === MARKS.length - 1 ? 'Done' : 'Next'; const c = $('mc'); c.style.top = c.style.bottom = 'auto'; if (top > innerHeight / 2) c.style.bottom = innerHeight - top + 26 + 'px'; else c.style.top = Math.min(bot + 18, innerHeight - c.offsetHeight - 12) + 'px';
+  }
+  $('mapmark').onclick = () => clear(() => { rest(node ? 'Go on with Largus' : 'Talk with Largus', 'Tap three times for the map'); mk = 0; Q.rec('map', 'asked for the markers'); setTimeout(() => { over(spot); mark(); $('mx').focus({ preventScroll: true }); }, 60); });
+  $('mx').onclick = () => { mk++; if (mk < MARKS.length) mark(); else spot.close(); }; $('ms').onclick = () => spot.close(); layer(spot, () => { }); addEventListener('resize', () => { if (spot.open) mark(); });
+
+  /* ---- Largus Probator, the quality bot. He notes where people get stuck, only in this open page.
+     Nothing leaves the page unless the visitor reads the report and sends it. ---- */
+  const Q = (() => {
+    const log = [], t0 = Date.now(), watch = /[?&]qa\b/.test(location.search), at = () => hi.open ? 'the door' : spotName();
+    const rec = (k, d, p) => { log.push({ s: Math.round((Date.now() - t0) / 1000), k, d, at: p || at() }); if (log.length > 300) log.shift(); if (watch) { $('qab').hidden = false; $('qab').textContent = 'Probator: ' + log.length; } };
+    const what = e => { const n = e.closest?.('svg,img') ? 'a picture' : (e.children.length > 2 ? '' : e.textContent || '').trim().slice(0, 32); return n ? (n === 'a picture' ? n : '“' + n + '”') : 'an empty spot'; };
+    const count = k => Object.entries(log.filter(x => x.k === k).reduce((o, x) => { const q = k === 'dead' ? x.d + ' at ' + x.at : x.at; o[q] = (o[q] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]);
+    const times = n => n === 1 ? 'once' : n + ' times';
+    const finds = () => { const f = []; for (const [p, n] of count('lost')) f.push(`Lost at ${p}, ${times(n)}. This place needs clearer directions.`); for (const [p, n] of count('dead')) if (n > 1) f.push(`Tapped ${times(n)} on ${p}, and nothing happened. It looks like a button, or should be one.`); for (const x of log) if (x.k === 'unknown') f.push(`Largus had no answer to: “${x.d}”. Record one.`); for (const [p, n] of count('quit')) f.push(`Left the questions at ${p}, ${times(n)}. Perhaps that question is too hard.`); for (const [p, n] of count('slow')) f.push(`Waited more than 30 seconds at ${p}, ${times(n)}. The choice may be unclear.`); for (const x of log) if (x.k === 'error') f.push(`Something broke at ${x.at}: ${x.d}`); return f; };
+    const report = () => { const f = finds(), u = $('qt').value.trim(), c = [...$('qc').querySelectorAll('[aria-pressed=true]')].map(b => b.textContent); return ['Largus Probator, quality report', new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC, screen ' + innerWidth + ' x ' + innerHeight + ', ' + (navigator.userAgent.match(/(Android [\d.]+|iPhone|iPad|Windows|Mac OS X|Linux|CrOS)/) || ['other'])[0], '', ...(c.length ? ['Unclear: ' + c.join(', ')] : []), ...(u ? ['In my words: ' + u] : []), '', 'WHAT HE FOUND', ...(f.length ? f.map((x, n) => n + 1 + '. ' + x) : ['Nothing went wrong so far.']), '', 'STEP BY STEP', ...log.slice(-70).map(x => Math.floor(x.s / 60) + ':' + String(x.s % 60).padStart(2, '0') + '  ' + x.at + ': ' + (x.k === 'dead' ? 'tapped on ' + x.d + ', nothing there' : x.k === 'unknown' ? 'asked “' + x.d + '”' : x.d))].join('\n'); };
+    addEventListener('error', e => rec('error', e.message)); addEventListener('unhandledrejection', e => rec('error', String(e.reason?.message || e.reason)));
+    return { rec, tap: e => rec('dead', what(e)), report, watch, start: () => rec('visit', 'opened the website') };
+  })();
+  const fill = () => { const r = Q.report(); $('qr').textContent = r; $('qs').href = 'mailto:larguspapioursinus1@gmail.com?subject=' + encodeURIComponent('Quality report for Largus Probator') + '&body=' + encodeURIComponent(r.slice(0, 5000)); };
+  $('qc').append(...['I did not know where to go', 'A word or sentence', 'A button did nothing', 'His voice', 'Too much at once'].map(t => { const b = ce('button', { type: 'button', textContent: t }); b.setAttribute('aria-pressed', false); b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); fill(); }; return b; }));
+  $('qt').oninput = fill; $('qy').onclick = async () => { try { await navigator.clipboard.writeText(Q.report()); $('qy').textContent = 'Copied'; } catch { $('qy').textContent = 'Select the text by hand'; } setTimeout(() => { $('qy').textContent = 'Copy'; }, 2500); };
+  const openQa = () => { if (qa.open) return; fill(); over(qa); }; $('mapqa').onclick = $('qab').onclick = openQa; $('qx').onclick = () => qa.close(); layer(qa, () => { });
+  triple(document); Q.start(); if (Q.watch) $('qab').hidden = false;
   let cur = null;
   function frame(url, name) {
-    const f = ce('iframe', { title: name, src: url }); f.onload = () => { const d = f.contentDocument; if (!d) return; triple(d); d.addEventListener('keydown', e => { if (e.key === 'Escape') vw.close(); });
+    const f = ce('iframe', { title: name, src: url.split('#')[0] }); f.onload = () => { const d = f.contentDocument; if (!d) return; triple(d); if (url.includes('#')) d.getElementById(url.split('#')[1])?.scrollIntoView({ behavior: 'instant' }); d.addEventListener('keydown', e => { if (e.key === 'Escape') { if (map.open) map.close(); else vw.close(); } });
       d.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.getAttribute('href'); if (h.startsWith('#')) { e.preventDefault(); d.getElementById(h.slice(1))?.scrollIntoView(); } else if (/^\.\//.test(h)) { e.preventDefault(); vw.close(); } else if (/\.html/.test(h)) { e.preventDefault(); frame(h, a.textContent); } }); };
     $('vwf').replaceChildren(f); $('vwn').textContent = name;
   }
-  function view(e) { cur = e; over(vw); $('vwb').textContent = node ? 'Back to Largus' : 'Back'; $('vwx').hidden = !e.id; frame(e.href || 'example.html?e=' + e.id, e.name); }
-  $('vwb').onclick = () => vw.close(); $('vwx').onclick = () => { const l = window.EX[trade]; view(l[(l.indexOf(cur) + 1) % l.length]); }; $('vwm').onclick = () => { swap = true; vw.close(); open(true); };
-  vw.onclose = () => { $('vwf').replaceChildren(); closed(); };
+  function view(e) { cur = e; if (e.id) seen.add('example'); over(vw); $('vwb').textContent = node ? 'Back to Largus' : 'Back'; $('vwx').hidden = !e.id; frame(e.href || 'example.html?e=' + e.id, e.name); Q.rec('view', 'opened ' + e.name); }
+  $('vwb').onclick = () => vw.close(); $('vwx').onclick = () => { const l = window.EX[trade]; view(l[(l.indexOf(cur) + 1) % l.length]); }; $('vwm').onclick = () => clear(() => open(true));
+  layer(vw, () => { $('vwf').replaceChildren(); resume(); });
+  for (const a of document.querySelectorAll('footer a[href^=company]')) a.onclick = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); view({ href: a.getAttribute('href'), name: a.textContent }); };
+  $('ftalk').onclick = () => tell(node || 'yes', 'step'); $('fq').onclick = () => tell('ask'); $('fqa').onclick = openQa;
   $('plan').onclick = () => view({ href: 'plan.html', name: 'The plan behind Morning Tide' });
 
   /* ---- the questions, one per screen ---- */
@@ -127,8 +176,8 @@
     if (k === 'done') { const x = text(), a = ce('a', { className: 'btn', textContent: 'Send by email', href: 'mailto:larguspapioursinus1@gmail.com?subject=' + encodeURIComponent('A draft for ' + (v.name || v.place)) + '&body=' + encodeURIComponent(x) }), c = ce('button', { type: 'button', className: 'btn o', textContent: 'Copy' }); c.onclick = async () => { try { await navigator.clipboard.writeText(x); c.textContent = 'Copied'; } catch { c.textContent = 'Select the text by hand'; } }; const m = ce('p', { id: 'mail', textContent: x }), d = ce('div', { className: 'two' }, a, c); d.style.margin = '0 0 16px'; box.append(ce('h2', { textContent: 'Your answers are ready' }), d, m, ce('p', { className: 'note', textContent: 'Goes to larguspapioursinus1@gmail.com. Add photos to the email if you have them. Nothing is sent until you do it.' })); box.lastChild.style.marginTop = '14px'; }
     if (sound && voiceOf(k)) say(voiceOf(k)); else hush(); if (matchMedia('(hover:hover)').matches) box.querySelector('input,textarea')?.focus(); box.scrollTop = 0;
   }
-  function open(known) { sound = heard || sound; heard = false; const l = list(), k = l.indexOf(lastq); i = k > 0 ? k : known ? 1 : 0; over(ask); $('x').textContent = node ? 'Back to Largus' : 'Close'; draw(); }
+  function open(known) { sound = heard || sound; heard = false; const l = list(), k = l.indexOf(lastq); i = k > 0 ? k : known ? 1 : 0; seen.add('mine'); over(ask); Q.rec('view', 'opened Make mine'); $('x').textContent = node ? 'Back to Largus' : 'Close'; draw(); }
   $('pick').addEventListener('click', () => { chosen = true; }); for (const b of document.querySelectorAll('[data-mine]')) b.onclick = () => open(chosen);
-  $('f').onsubmit = e => { e.preventDefault(); if (list()[i] === 'place' && !v.place?.trim()) { $('bad').hidden = false; $('v-place').focus(); return; } if (i < list().length - 1) { i++; draw(); } }; $('back').onclick = () => { i--; draw(); };
-  $('micq').onclick = () => { const e = $('q').querySelector('input,textarea'), had = e.value.trim(); listen($('micq'), t => { e.value = (had ? had + ' ' : '') + t; e.oninput(); }, note); }; $('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? 'Voice: on' : 'Voice: off'; $('snd').setAttribute('aria-pressed', sound); const k = voiceOf(list()[i]); sound && k ? say(k) : hush(); band(); }; $('x').onclick = () => $('ask').close(); ask.onclose = () => { stopEar(); w3.stop(); hush(); closed(); }; addEventListener('pagehide', () => { stopEar(); hush(); });
+  $('f').onsubmit = e => { e.preventDefault(); if (list()[i] === 'place' && !v.place?.trim()) { Q.rec('slow', 'left the place empty'); $('bad').hidden = false; $('v-place').focus(); return; } if (i < list().length - 1) { i++; draw(); } }; $('back').onclick = () => { i--; draw(); };
+  $('micq').onclick = () => { const e = $('q').querySelector('input,textarea'), had = e.value.trim(); listen($('micq'), t => { e.value = (had ? had + ' ' : '') + t; e.oninput(); }, note); }; $('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? 'Voice: on' : 'Voice: off'; $('snd').setAttribute('aria-pressed', sound); const k = voiceOf(list()[i]); sound && k ? say(k) : hush(); band(); }; $('x').onclick = () => $('ask').close(); layer(ask, () => { stopEar(); w3.stop(); hush(); if (lastq !== 'done') Q.rec('quit', 'left the questions', 'question “' + lastq + '”'); resume(); }); addEventListener('pagehide', () => { stopEar(); hush(); });
 }
