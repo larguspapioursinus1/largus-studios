@@ -12,7 +12,7 @@
   /* ---- the talk. He says one thing, asks, and waits as long as it takes. He never goes on by himself. ---- */
   let on = false, node = '', heard = false, voice = true, slow = 0; const seen = new Set(), v = {}, trail = [];
   const PLACE = { example: 'example', price: 'price', how: 'how' };
-  const QA = [['a-free', 'Is it really free?', /\bfree\b|gratis|pay (now|first|up)|deposit|registered/], ['a-like', 'If I do not like it?', /(not|n't|don.t) like|change it|unhappy|refuse|say no/], ['a-photos', 'Do I need photos?', /photo|picture|image/], ['a-airbnb', 'And Airbnb?', /airbnb|booking\.com|vrbo|platform/], ['a-more', 'More customers?', /more (customer|guest|booking|client|sale)|promise|guarantee|google/], ['a-person', 'Are you real?', /real person|human|robot|computer|\bai\b|who are you|jawad/], ['a-data', 'My details?', /detail|data|privacy|store|cookie|safe/]];
+  const QA = [['a-community', 'Community?', /communit|barter|swap|trade with|sign ?up|join|member/], ['a-free', 'Is it really free?', /\bfree\b|gratis|pay (now|first|up)|deposit|registered/], ['a-like', 'If I do not like it?', /(not|n't|don.t) like|change it|unhappy|refuse|say no/], ['a-photos', 'Do I need photos?', /photo|picture|image/], ['a-airbnb', 'And Airbnb?', /airbnb|booking\.com|vrbo|platform/], ['a-more', 'More customers?', /more (customer|guest|booking|client|sale)|promise|guarantee|google/], ['a-person', 'Are you real?', /real person|human|robot|computer|\bai\b|who are you|jawad/], ['a-data', 'My details?', /detail|data|privacy|store|cookie|safe/]];
   const TOP = { example: ['Examples', /example|sample|show me|look like/], price: ['The price', /cost|price|much|dollar|expensive|month/], how: ['How it works', /how (does|do|long|will)|work|step|begin|start/] };
   const KIND = [['guest', /guest ?house|hostel|\bb ?(and|&) ?b\b|hotel|lodge/], ['house', /house|villa|apartment|airbnb|cabin|condo|home to rent/], ['cars', /\bcars?\b|vehicle|rental/], ['food', /restaurant|caf|food|\bbar\b|bakery|kitchen|cook/], ['hair', /barber|salon|hair|nail|beauty/], ['tours', /tour|guide|trip|excursion/], ['funeral', /funeral|morgue|mortuary/], ['shop', /shop|store|sell|boutique/]];
   const stay = () => TR[trade][1];
@@ -22,7 +22,7 @@
     if (k === 'yes') return Object.entries(TR).map(([a, t]) => [t[0], () => choose(a)]);
     if (k.startsWith('see-')) return [['I have a website', () => online('r-site', 'a website')], ['Social media only', () => online('r-social', 'social media')], ['Nothing yet', () => online('r-none', 'nothing yet')]];
     if (k === 'ask') return [...QA.filter(q => q[0] !== 'a-airbnb' || stay()).map(q => [q[1], () => tell(q[0])]), ['No questions', () => tell('start')]];
-    const m = more(); if (k === 'example') m.unshift(...window.EX[trade].map(e => [e.name, () => view(e), 1])); if (k === 'a-unknown') m.unshift(['Email my question', 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked), 1]); return m;
+    const m = more(); if (k === 'example') m.unshift(...window.EX[trade].map(e => [e.name, () => view(e), 1])); if (k === 'a-community') m.unshift(['Open Community', () => view({ href: 'community.html', name: 'Community' }), 1]); if (k === 'a-unknown') m.unshift(['Email my question', 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked), 1]); return m;
   }
   let asked = '';
   const chip = ([t, f, strong]) => { const c = strong === 'sug' ? 'sug' : strong ? 'main' : ''; if (typeof f === 'string') return ce('a', { textContent: t, href: f, className: c, }); const b = ce('button', { type: 'button', textContent: t, className: c }); b.onclick = f; return b; };
@@ -146,7 +146,7 @@
   function view(e) { cur = e; if (e.id) seen.add('example'); over(vw); $('vwb').textContent = node ? 'Back to Largus' : 'Back'; $('vwx').hidden = !e.id; frame(e.href || 'example.html?e=' + e.id, e.name); Q.rec('view', 'opened ' + e.name); }
   $('vwb').onclick = () => vw.close(); $('vwx').onclick = () => { const l = window.EX[trade]; view(l[(l.indexOf(cur) + 1) % l.length]); }; $('vwm').onclick = () => clear(() => open(true));
   layer(vw, () => { $('vwf').replaceChildren(); resume(); });
-  for (const a of document.querySelectorAll('footer a[href^=company]')) a.onclick = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); view({ href: a.getAttribute('href'), name: a.textContent }); };
+  for (const a of document.querySelectorAll('footer a[href^=com]')) a.onclick = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); view({ href: a.getAttribute('href'), name: a.textContent }); };
   $('ftalk').onclick = () => tell(node || 'yes', 'step'); $('fq').onclick = () => tell('ask'); $('fqa').onclick = openQa;
   $('plan').onclick = () => view({ href: 'plan.html', name: 'The plan behind Morning Tide' });
 
