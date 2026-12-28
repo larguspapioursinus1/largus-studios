@@ -34,12 +34,12 @@
     ['sky', 'g', 'm', 'a', 'l', 'd'].forEach((k, i) => s.setProperty('--' + k, p[i])); document.title = e.name + ', an invented example'; document.body.className = 'look' + e.look;
     const T = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }, add = (n, ...k) => { n.append(...k); return n; };
     const art = T('div', 'art'); art.innerHTML = E(e); const act = c => { const b = T('button', 'cta ' + (c || ''), e.act); b.type = 'button'; b.onclick = () => { const o = T('p', 'said', 'On your own site, this opens your phone, WhatsApp or email.'); o.setAttribute('role', 'status'); b.parentNode.querySelector('.said')?.remove(); b.after(o); }; return b; };
-    const back = T('a', '', 'Back to Largus'); back.href = './#hero'; back.style.color = 'inherit'; const made = T('p', 'made');
+    const mark = e => { const c = window.EXCODE?.[e.id], n = T('p', 'mk', 'Made by Largus International™ · '); if (c) { const a = T('a', '', c); a.href = 'proof.html?c=' + c; a.style.color = 'inherit'; n.append(a, ' · to be continued'); } n.style.cssText = 'font-size:14px;margin-top:30px;opacity:.85'; return n; }; const back = T('a', '', 'Back to Largus'); back.href = './#hero'; back.style.color = 'inherit'; const made = T('p', 'made');
     root.append(add(made, 'An invented example by Largus International. Nothing here is a real company. ', back),
       add(T('header'), art, add(T('div', 'ti'), T('b', 'nm', e.name), T('span', 'pl', e.place), T('h1', '', e.head), T('p', 'sub', e.sub), act('main'))),
       add(T('section', 'price'), T('h2', '', e.list), add(T('dl'), ...e.items.map(([a, b]) => add(T('div'), T('dt', '', a), T('dd', '', b))))),
       add(T('section', 'know'), T('h2', '', 'Good to know'), add(T('ul'), ...e.know.map(([a, b]) => add(T('li'), T('b', '', a), T('span', '', b))))),
       add(T('section', 'ask'), T('h2', '', 'People ask'), ...e.ask.map(([a, b], i) => { const d = add(T('details'), T('summary', '', a), T('p', '', b)); d.open = !i; return d; })),
-      add(T('footer'), T('b', 'nm', e.name), T('span', '', e.place), act()));
+      add(T('footer'), T('b', 'nm', e.name), T('span', '', e.place), act(), mark(e)));
   }
 }

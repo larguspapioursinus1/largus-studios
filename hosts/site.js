@@ -2,6 +2,8 @@
 {
   const $ = i => document.getElementById(i), W = window.WORDS, ce = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   const TR = { house: ['Houses and villas', 1, 'The view from the pool, my cook, hardly anyone on the beach before nine'], guest: ['Guesthouses', 1, 'Breakfast on the veranda, ten minutes from the beach, I pick people up'], cars: ['Car rental', 0, 'Three small cars and a seven-seater, I bring them to the airport'], food: ['Restaurants and cafés', 0, 'Jerk chicken from the drum, my mother’s soup on Saturday, open late'], shop: ['Shops', 0, 'Handmade leather bags, repaired for free'], hair: ['Barbers and salons', 0, 'Fades, beards and curls, by appointment'], tours: ['Tours', 0, 'A river walk with lunch, groups of six at most'], funeral: ['Funeral homes', 0, 'We come day or night, and explain every cost first'], other: ['Something else', 0, 'I repair phones while you wait'] };
+  /* someone who introduced this visitor, from a link like ?from=AF-ABC234; it only goes along in the visitor's own email */
+  const FROM = (new URLSearchParams(location.search).get('from') || '').match(/^AF-[2-9A-HJ-NP-Z]{6}$/)?.[0] || '';
   let trade = 'house', chosen = false;
 
   /* ---- his voice: one player for the talk and the questions ---- */
@@ -146,7 +148,7 @@
   function view(e) { cur = e; if (e.id) seen.add('example'); over(vw); $('vwb').textContent = node ? 'Back to Largus' : 'Back'; $('vwx').hidden = !e.id; frame(e.href || 'example.html?e=' + e.id, e.name); Q.rec('view', 'opened ' + e.name); }
   $('vwb').onclick = () => vw.close(); $('vwx').onclick = () => { const l = window.EX[trade]; view(l[(l.indexOf(cur) + 1) % l.length]); }; $('vwm').onclick = () => clear(() => open(true));
   layer(vw, () => { $('vwf').replaceChildren(); resume(); });
-  for (const a of document.querySelectorAll('footer a[href^=com]')) a.onclick = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); view({ href: a.getAttribute('href'), name: a.textContent }); };
+  for (const a of document.querySelectorAll('footer a[href^=com], footer a[href^=proof]')) a.onclick = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); view({ href: a.getAttribute('href'), name: a.textContent }); };
   $('ftalk').onclick = () => tell(node || 'yes', 'step'); $('fq').onclick = () => tell('ask'); $('fqa').onclick = openQa;
   $('plan').onclick = () => view({ href: 'plan.html', name: 'The plan behind Morning Tide' });
 
@@ -157,7 +159,7 @@
   const field = (k, tag, ph, max, more = {}) => { const e = ce(tag, { id: 'v-' + k, placeholder: ph, maxLength: max, value: v[k] || '', ...more }); e.oninput = () => { v[k] = e.value; }; return e; };
   const lab = (k, t) => { const l = ce('label', { textContent: t }); l.htmlFor = 'v-' + k; return l; };
   const opts = (l, f) => ce('div', { className: 'opts' }, ...l.map(([k, t]) => { const b = ce('button', { type: 'button', textContent: t }); b.onclick = () => f(k); return b; }));
-  const text = () => { const s = TR[trade][1], r = [['business', TR[trade][0]], ['status', s ? v.status || 'hosting' : ''], ['online now', v.online], ['name', v.name], ['place', v.place], ...(s ? [['kind of place', v.what], ['guests', v.guests], ['bedrooms', v.beds], ['bathrooms', v.baths]] : []), ['special', v.special], ['price', v.price], ['rules', v.rules], ['contact', v.contact]]; return 'Hello Jawad,\n\nplease make a first draft for my business.\n\n' + r.filter(x => x[1]?.trim()).map(([k, x]) => k + ': ' + x.trim().replace(/\s*\n\s*/g, ' ')).join('\n'); };
+  const text = () => { const s = TR[trade][1], r = [['business', TR[trade][0]], ['status', s ? v.status || 'hosting' : ''], ['online now', v.online], ['name', v.name], ['place', v.place], ...(s ? [['kind of place', v.what], ['guests', v.guests], ['bedrooms', v.beds], ['bathrooms', v.baths]] : []), ['special', v.special], ['price', v.price], ['rules', v.rules], ['contact', v.contact], ['introduced by', FROM]]; return 'Hello Jawad,\n\nplease make a first draft for my business.\n\n' + r.filter(x => x[1]?.trim()).map(([k, x]) => k + ': ' + x.trim().replace(/\s*\n\s*/g, ' ')).join('\n'); };
   const band = () => { $('askb').hidden = !sound; sound && $('ask').open ? w3.start() : w3.stop(); };
   const note = t => { $('hear').textContent = t; };
   /* He shows that he heard the last answer, and that an empty one is fine. */
