@@ -1,4 +1,4 @@
-/* Draws one invented example. The pictures are drawn here too, so nothing is borrowed from anyone. */
+/* Draws one invented example. Eight have a photo (img), the others are drawn here. */
 {
   const R = (x, y, w, h, f, r = 0, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`, C = (x, y, r, f, o = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`, P = (d, f, o = '') => `<path d="${d}" fill="${f}" ${o}/>`, L = (d, s, w, o = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`, N = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
   const hills = (c, y, o) => P(`M0 ${y}C200 ${y - 120} 330 ${y - 20} 520 ${y - 70}S880 ${y - 150} 1200 ${y - 40}V800H0Z`, c, `opacity="${o}"`);
@@ -33,7 +33,7 @@
     const id = new URLSearchParams(location.search).get('e'), all = Object.values(window.EX).flat(), e = all.find(x => x.id === id && !x.href) || all.find(x => !x.href), p = e.pal, s = document.documentElement.style;
     ['sky', 'g', 'm', 'a', 'l', 'd'].forEach((k, i) => s.setProperty('--' + k, p[i])); document.title = e.name + ', an invented example'; document.body.className = 'look' + e.look;
     const T = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }, add = (n, ...k) => { n.append(...k); return n; };
-    const art = T('div', 'art'); art.innerHTML = E(e); const act = c => { const b = T('button', 'cta ' + (c || ''), e.act); b.type = 'button'; b.onclick = () => { const o = T('p', 'said', 'On your own site, this opens your phone, WhatsApp or email.'); o.setAttribute('role', 'status'); b.parentNode.querySelector('.said')?.remove(); b.after(o); }; return b; };
+    const art = T('div', 'art'); if (e.img) { const i = T('img'); i.src = e.img; i.alt = e.alt; i.style.objectPosition = e.pos; art.append(i); } else art.innerHTML = E(e); const act = c => { const b = T('button', 'cta ' + (c || ''), e.act); b.type = 'button'; b.onclick = () => { const o = T('p', 'said', 'On your own site, this opens your phone, WhatsApp or email.'); o.setAttribute('role', 'status'); b.parentNode.querySelector('.said')?.remove(); b.after(o); }; return b; };
     const mark = e => { const c = window.EXCODE?.[e.id], n = T('p', 'mk', 'Made by Largus International™ · '); if (c) { const a = T('a', '', c); a.href = 'proof.html?c=' + c; a.style.color = 'inherit'; n.append(a, ' · to be continued'); } n.style.cssText = 'font-size:14px;margin-top:30px;opacity:.85'; return n; }; const back = T('a', '', 'Back to Largus'); back.href = './#hero'; back.style.color = 'inherit'; const made = T('p', 'made');
     root.append(add(made, 'An invented example by Largus International. Nothing here is a real company. ', back),
       add(T('header'), art, add(T('div', 'ti'), T('b', 'nm', e.name), T('span', 'pl', e.place), T('h1', '', e.head), T('p', 'sub', e.sub), act('main'))),
