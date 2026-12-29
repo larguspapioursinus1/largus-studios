@@ -358,8 +358,8 @@ const CREW=[
  {id:'grantbot',name:'Grants',role:'Grant follow-up',does:'Checks your Hurricane Melissa grant papers and writes the follow-up letter.',go:'grants'}];
 const ALLBOTS=[...CREW,...UNITS];
 const PUBLIC=true;
-const whoAll=`I am Largus' Cohors: one voice for ${ALLBOTS.length} bots.\n${ALLBOTS.map(b=>`${b.name}: ${b.role.toLowerCase()}.`).join('\n')}`;
-const whoOne=b=>`${b.name}: ${b.role.toLowerCase()}. ${b.does}`;
+const whoAll=`I am Largus' Cohors: one voice for ${ALLBOTS.length} bots.\n${ALLBOTS.map(b=>`${b.name}: ${b.role[0].toLowerCase()+b.role.slice(1)}.`).join('\n')}`;
+const whoOne=b=>`${b.name}: ${b.role[0].toLowerCase()+b.role.slice(1)}. ${b.does}`;
 /* Finds "who are you", "what does Polder do" and the like. Returns text, or '' when it is another question. */
 function whoIs(q){
   if(!/\b(who|what|which|describe|introduce|tell me about|role|roles|show)\b/i.test(q))return '';

@@ -1,0 +1,89 @@
+"""Checks the Team pages: every choice opens a working landing page, and each tool gives the right answer."""
+import functools, http.server, os, re, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent / "hosts"
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"
+BAD_PAGE = "<!DOCTYPE html><html><head><title>x</title></head><body><h1>A</h1><h1>B</h1><img src=a.png><a href='#no'>x</a><p>We are the best</p><script>window.hacked=1</script></body></html>"
+# member: (answers, what must be in the result)
+CASES = {
+    "ceo": ({"t1": "Post on Instagram", "h1": "2", "m1": "20", "t2": "Call three guests.", "h2": "1", "m2": "300"}, ["Do this first: Call three guests.\n", "300 for each hour"]),
+    "scout": ({"what": "Guesthouse & bar", "where": "Ocho Rios, Jamaica"}, ["Which licence"]),
+    "legatus": ({"them": "Hibiscus", "saw": "I could not find a price", "offer": "A one-page website", "me": "Jawad"}, ["noticed that I could not find a price.", "I offer a one-page website.", "Good: under 120"]),
+    "exec": ({"who": "Families", "want": "A car with a child seat", "fear": "hidden costs"}, ["For families: a car with a child seat.", "Proof: missing"]),
+    "studio": ({"name": "Coastline", "what": "We rent out cars"}, ["Still missing: the place, a price, a way to reach you, the one action"]),
+    "herald": ({"post": "The best cars! Call us or visit us!"}, ["Change: there are 2 actions: call, visit", "take out “The best”"]),
+    "service": ({"wrong": "The car was late and I was hurt", "will": "Call you", "when": "today", "me": "Jawad"}, ["I will call you, today.", "Stop first"]),
+    "keeper": ({"html": BAD_PAGE}, ["there are 2 main headings", "1 picture has no description", "1 link goes nowhere", "“the best”"]),
+    "bookkeeper": ({"price": "45", "cost": "15,50", "fix": "900", "n": "40"}, ["Each sale leaves 29.50.", "break even at 31 sales", "is 38.", "Quiet month, 24 sales: you are short 192", "Normal month, 40 sales: 280 stays"]),
+}
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"])
+    for width in (1280, 360):
+        page = browser.new_page(viewport={"width": width, "height": 780})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
+        fits = lambda: page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.goto(url)
+        assert fits(), f"home is too wide at {width}"
+        page.wait_for_timeout(1500)
+        page.keyboard.press("Escape")  # the welcome
+        page.locator('footer a[href="team.html"]').click()
+        assert page.inner_text("#h") == "The team" and fits()
+        # each target of a product link exists
+        for file, anchor in set(re.findall(r"'(\w+\.html)#([\w-]+)'", (ROOT / "team-data.js").read_text())):
+            assert f'id="{anchor}"' in (ROOT / file).read_text(), (file, anchor)
+        for team in page.evaluate("TEAMS.map(t => [t.id, t.n, t.who.length])"):
+            page.click(f'#teams a[href="#{team[0]}"]')
+            page.wait_for_function("n => document.getElementById('h').textContent === n", arg=team[1])
+            assert page.locator("#members a").count() == team[2] and page.locator("#plist a").count() and fits()
+        assert set(CASES) == set(page.evaluate("Object.keys(CREW)")) == set(page.evaluate("Object.keys(TOOLS)"))
+        for key, (answers, expect) in CASES.items():
+            page.goto(url + "team.html")
+            page.select_option("#need", key)
+            page.wait_for_selector("#one:not([hidden])")
+            page.click("#tgo")
+            assert page.locator("#out .bad").count() == 1, f"{key}: empty answers must be refused"
+            for k, v in answers.items():
+                page.fill(f"#t-{k}", v)
+            page.click("#tgo")
+            out = page.inner_text("#out")
+            for x in expect:
+                assert x in out, f"{key}: {x!r} not in\n{out}"
+            assert fits(), f"{key} is too wide at {width}"
+            assert not page.evaluate("window.hacked")
+        # the order form
+        page.goto(url + "team.html#studio")
+        page.click("#of button")
+        assert page.inner_text("#bad") == "What should he do?"
+        for k, v in {"job": "A page for my bar", "biz": "Reggae Bar", "place": "negril, jamaica", "name": "ann"}.items():
+            page.fill("#" + k, v)
+        page.click("#of button")
+        assert "tick the box" in page.inner_text("#bad")
+        page.check("#yes")
+        page.click("#of button")
+        text = page.inner_text("#txt")
+        assert "Work for Studio" in text and "place: Negril, Jamaica" in text and "contact person: Ann" in text, text
+        assert page.get_attribute("#send", "href").startswith("mailto:larguspapioursinus1@gmail.com?subject=Work%20for%20Studio")
+        page.goto(url + "team.html#constructor")
+        assert page.inner_text("#h") == "The team"
+        if os.environ.get("SHOTS"):
+            for h in ("all", "make", "bookkeeper"):
+                page.goto(url + "team.html#" + h); page.reload(); page.screenshot(path=f"{os.environ['SHOTS']}/{h}-{width}.png", full_page=True)
+            page.goto(url); page.screenshot(path=f"{os.environ['SHOTS']}/home-{width}.png")
+        assert not errors, errors
+        page.close()
+    browser.close()
+print("ok")
