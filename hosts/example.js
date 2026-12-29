@@ -41,5 +41,7 @@
       add(T('section', 'know'), T('h2', '', 'Good to know'), add(T('ul'), ...e.know.map(([a, b]) => add(T('li'), T('b', '', a), T('span', '', b))))),
       add(T('section', 'ask'), T('h2', '', 'People ask'), ...e.ask.map(([a, b], i) => { const d = add(T('details'), T('summary', '', a), T('p', '', b)); d.open = !i; return d; })),
       add(T('footer'), T('b', 'nm', e.name), T('span', '', e.place), act(), mark(e)));
+    /* the examples with a photo are complete websites */
+    if (e.img) { const load = (src, f) => { const n = T('script'); n.src = src; n.onload = f; document.body.append(n); }; load('full.js', () => load('full/' + e.id + '.js', () => FULLSITE(e, window.FULL, root))); }
   }
 }
