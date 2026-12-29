@@ -24,3 +24,5 @@ One idea per screen: a picture, a name, a line, two buttons. The walk-through wi
 ## Two addresses
 
 One push to `main` updates both: https://largus-studios.onrender.com/ (Render, folder `hosts`) and https://larguspapioursinus1.github.io/largus-studios/hosts/ (GitHub Pages, whole repository). Use relative links in pages. `404.html` in this folder is for Render, the one at the top of the repository is for GitHub Pages.
+- `jamaica-directory.js`: the Jamaica directory, one file that any page can load. `LARGUS_DIRECTORY.find({ act, thing, place })`. Each entry has a source and the file has the day we looked (`checked`). `jamaica.html` and `jamaica.js` are its page. Scout and the majordomo look in it first.
+- `feedback.js`: the quality loop under each result (Yes, No, what did you expect, report). Nothing is sent before the visitor sends it.

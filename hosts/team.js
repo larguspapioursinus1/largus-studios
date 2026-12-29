@@ -4,7 +4,9 @@
   const card = (href, b, s, i) => ce('a', { href }, ce('b', { textContent: b }), ce('span', { textContent: s }), ...(i ? [ce('i', { textContent: i })] : [])), member = k => card('#' + k, C[k].n, C[k].m, 'Try: ' + TOOLS[k].t);
   const copy = async (b, x) => { const w = b.dataset.w ||= b.textContent; try { await navigator.clipboard.writeText(x); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text by hand'; } setTimeout(() => { b.textContent = w; }, 2500); };
   const CITIZEN = () => TEAMS.some(t => ['public', 'jamaica'].includes(t.id) && t.who.includes(cur)) || ['majordomo', 'probator'].includes(cur);
-  let cur = '', result = '', made = '';
+  let cur = '', result = '', made = '', last = null; const loop = LargusLoop($('loop'), () => last);
+  /* these tools hold things about people, so their answers never go into a quality report by themselves */
+  const PRIVATE = () => CITIZEN() && cur !== 'probator' || ['bpo', 'keeper', 'service', 'polder', 'bookkeeper'].includes(cur);
 
   $('teams').append(ce('a', { href: '#all', textContent: 'Everyone' }), ...TEAMS.map(t => ce('a', { href: '#' + t.id, textContent: t.n })));
   $('need').append(ce('option', { value: '', textContent: 'Choose' }), ...TEAMS.map(t => ce('optgroup', { label: t.n }, ...t.who.map(k => ce('option', { value: k, textContent: C[k].need }))))); $('need').onchange = () => { if ($('need').value) location.hash = $('need').value; };
@@ -14,13 +16,17 @@
   const val = () => Object.fromEntries(TOOLS[cur].f.map(([k]) => [k, $('t-' + k).value.trim()]));
   function tool() {
     const T = TOOLS[cur]; $('tt').textContent = T.t; $('tp').textContent = T.p; $('tgo').textContent = T.go; $('res').hidden = true; result = '';
-    $('tgo').hidden = !!T.open; $('tlive').hidden = !T.open; if (T.open) { $('tlive').textContent = T.go; $('tlive').href = T.open; } $('tnote').textContent = T.open ? 'Opens Largus’ Cohors, a test version. What you type there stays in your browser.' : 'Works in this page, by fixed rules and without AI. Nothing you type here is stored.';
+    $('tgo').hidden = !!T.open; $('tlive').hidden = !T.open; if (T.open) { $('tlive').textContent = T.go; $('tlive').href = T.open; } $('tnote').textContent = T.open ? 'Opens Largus’ Cohors, a test version. What you type there stays in your browser.' : 'Works in this page, by fixed rules and without AI. Nothing you type here is stored, and nothing is sent unless you send it yourself.';
     $('fields').replaceChildren(...T.f.map(([k, l, kind, eg]) => { const i = ce(kind === 'area' ? 'textarea' : 'input', { id: 't-' + k, placeholder: eg || '' }); if (kind === 'area') { i.rows = 7; i.maxLength = 1000000; } else { i.maxLength = kind === 'num' ? 14 : 240; if (kind === 'num') i.inputMode = 'decimal'; if (kind === 'date') i.type = 'date'; } const b = ce('label', { textContent: l }); b.htmlFor = i.id; return ce('div', { className: 'f' + (kind === 'wide' || kind === 'area' ? ' wide' : '') }, b, i); }));
   }
   $('tf').onsubmit = e => {
     e.preventDefault(); if (TOOLS[cur].open) return; const r = TOOLS[cur].make(val()), o = $('out'); $('res').hidden = false; $('tcopy').hidden = !!r.miss;
     if (r.miss) { result = ''; o.replaceChildren(ce('span', { className: 'bad', textContent: r.miss[1] })); $('t-' + r.miss[0]).focus(); return; }
-    result = r.text; o.replaceChildren(r.text, ...(r.links || []).map(([t, u]) => { const a = ce('a', { textContent: t, href: u }); if (/^https:/.test(u)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; }), ...(r.note ? [ce('p', { className: 'dim', textContent: r.note, style: 'margin:14px 0 0' })] : [])); $('res').scrollIntoView({ block: 'nearest' });
+    const D = globalThis.LARGUS_DIRECTORY, out = ([t, u]) => { const a = ce('a', { textContent: t, href: u }); if (/^https:/.test(u)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; };
+    const place = e => ce('div', { className: 'pl' }, ce('b', { textContent: e.n + (e.all ? '' : ', ' + e.town) }), ce('span', { textContent: e.what + '.' + (e.at ? ' ' + e.at + '.' : '') + (e.ask ? ' ' + e.ask : '') }), ce('div', { className: 'go' }, ...(e.tel ? [out(['Call ' + e.tel, 'tel:' + e.tel.replace(/[^+\d]/g, '')])] : []), out([D.site(e), e.src])));
+    const all = r.places || [], extra = r.more?.[1] || []; result = [r.text, ...all.map(e => '\n' + D.say(e)), ...(extra.length ? ['\n' + r.more[0], ...extra.map(e => '\n' + D.say(e))] : []), ...(r.after ? ['\n' + r.after] : [])].join('\n');
+    const swap = r.swap ? () => { $('t-what').value = r.swap[1].what; $('tf').requestSubmit(); $('res').scrollIntoView({ block: 'start' }); } : null; last = { tool: C[cur].n, answers: PRIVATE() ? [] : TOOLS[cur].f.map(f => [f[1], $('t-' + f[0]).value.trim()]).filter(a => a[1]), result: PRIVATE() ? '' : result, swap: swap && [r.swap[0], swap] };
+    o.replaceChildren(r.text, ...all.map(place), ...(extra.length ? [ce('p', { textContent: r.more[0], style: 'margin:18px 0 0' }), ...extra.map(place)] : []), ...(r.after ? [ce('p', { textContent: r.after, style: 'margin:18px 0 6px' })] : []), ...(r.links || []).map(out), ...(r.note ? [ce('p', { className: 'dim', textContent: r.note, style: 'margin:14px 0 0' })] : [])); loop.reset(); $('res').scrollIntoView({ block: 'nearest' });
   };
   $('tcopy').onclick = () => copy($('tcopy'), result);
 

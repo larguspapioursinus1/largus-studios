@@ -72,6 +72,18 @@ with sync_playwright() as p:
         say("the 22nd of August 2025")
         q("It is ready")
         assert "Friday 3 October 2025" in page.inner_text("#mj .r")
+        # a customer's wish goes to Scout, who does not ask twice, also when Jamaica is in the sentence
+        for wish in ("I want to rent a bike in Kingston", "I want to rent a bike in Kingston, Jamaica"):
+            page.click("#mj >> text=Something else")
+            say(wish)
+            q("It is ready")
+            assert "Irie Moto-Tours" in page.inner_text("#mj .r"), page.inner_text("#mj .r")
+        page.click("#mj >> text=Something else")
+        say("I need to rent a car")
+        q("Where?")
+        say("Port Antonio")
+        q("It is ready")
+        assert "Eastern Rent A Car" in page.inner_text("#mj .r")
         # nobody fits: he asks on and writes it up
         page.click("#mj >> text=Something else")
         say("My roof")

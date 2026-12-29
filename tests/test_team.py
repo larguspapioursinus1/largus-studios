@@ -18,7 +18,7 @@ BAD_PAGE = "<!DOCTYPE html><html><head><title>x</title></head><body><h1>A</h1><h
 # member: (answers, what must be in the result)
 CASES = {
     "ceo": ({"t1": "Post on Instagram", "h1": "2", "m1": "20", "t2": "Call three guests.", "h2": "1", "m2": "300"}, ["Do this first: Call three guests.\n", "300 for each hour"]),
-    "scout": ({"what": "Guesthouse & bar", "where": "Ocho Rios, Jamaica"}, ["Which licence"]),
+    "scout": ({"what": "Guesthouse & bar", "where": "Ocho Rios, Jamaica"}, ["I understood: this is your business", "guesthouse & bar, in Ocho Rios, Jamaica", "Which licence", "TPDCo"]),
     "legatus": ({"them": "Hibiscus", "saw": "I could not find a price", "offer": "A one-page website", "me": "Jawad"}, ["noticed that I could not find a price.", "I offer a one-page website.", "Good: under 120"]),
     "exec": ({"who": "Families", "want": "A car with a child seat", "fear": "hidden costs"}, ["For families: a car with a child seat.", "Proof: missing"]),
     "studio": ({"name": "Coastline", "what": "We rent out cars"}, ["Still missing: the place, a price, a way to reach you, the one action"]),
@@ -84,6 +84,60 @@ with sync_playwright() as p:
                 assert x in out, f"{key}: {x!r} not in\n{out}"
             assert fits(), f"{key} is too wide at {width}"
             assert not page.evaluate("window.hacked")
+        # Scout: a customer is not a seller, and he looks in the directory first
+        ASK = [("I want to rent a bike", "Kingston", ["you want to rent a bike in Kingston, Jamaica", "I chose Kingston in Jamaica", "Irie Moto-Tours", "no address for an ordinary bicycle"], "Which licence"),
+               ("i need to rent a bike in kingston", "Kingston, Canada", ["you want to rent a bike in Kingston, Canada"], "Irie"),
+               ("I want to rent out my car", "Negril", ["this is your business", "car rental", "TPDCo"], "reviews"),
+               ("my bike is broken", "Kingston", ["repair my bike", "L.K. Bicycle Centre"], "Which licence"),
+               ("looking for a room", "Port Antonio", ["you want to find a room", "9 Queen Street"], "Which licence"),
+               ("looking for a plumber", "Groningen", ["you want to find a plumber in Groningen", "What it costs"], "directory")]
+        page.goto(url + "team.html#scout"); page.reload()
+        for what, where, yes, no in ASK:
+            page.fill("#t-what", what); page.fill("#t-where", where); page.click("#tgo")
+            out = page.inner_text("#out")
+            assert all(x in out for x in yes) and no not in out and fits(), (what, out)
+        page.fill("#t-what", "i need customers"); page.click("#tgo")
+        assert "ask Legatus" in page.inner_text("#out .bad")
+        # the quality loop: no, turn it around, then a report that the visitor sends himself
+        page.fill("#t-what", "bikes"); page.fill("#t-where", "Kingston, Jamaica"); page.click("#tgo")
+        assert "this is your business" in page.inner_text("#out")
+        page.click("#loop button:has-text('No')"); page.click("#loop button:has-text('I am looking for this myself')")
+        assert "you want to find bikes" in page.inner_text("#out") and page.is_visible("#loop button:has-text('Yes')")
+        page.click("#loop button:has-text('No')"); page.click("#loop button:has-text('Write the report')")
+        assert "One line is enough" in page.inner_text("#loop .bad")
+        page.fill("#loop textarea", "A shop with <b>bikes</b>"); page.click("#loop button:has-text('Write the report')")
+        href = page.get_attribute("#loop a.btn", "href")
+        assert "Quality%20report%3A%20Scout" in href and "expected%3A%20A%20shop" in href and "I%20am%20looking%20for%20bikes" in href and fits()
+        page.goto(url + "team.html#bpo"); page.reload(); page.fill("#t-notes", "Ann Brown, 06 1234 5678"); page.click("#tgo")
+        page.click("#loop button:has-text('No')"); page.fill("#loop textarea", "Something else"); page.click("#loop button:has-text('Write the report')")
+        assert "Ann" not in page.get_attribute("#loop a.btn", "href"), "private answers stay out of a report"
+        # full sentences and numbers with words around them
+        SAID = {"legatus": ({"them": "Hibiscus", "saw": "I saw that they have no website", "offer": "i can make one", "me": "my name is jawad"}, ["My name is Jawad.", "noticed that they have no website.", "I can make one."]),
+                "bookkeeper": ({"price": "$45", "cost": "15.50", "fix": "900 per month", "n": "about 40"}, ["Each sale leaves 29.50."]),
+                "polder": ({"inn": "€1.210,00", "out": "121", "vat": "21%", "home": "€ 700"}, ["VAT to set aside: 189"])}
+        for key, (answers, expect) in SAID.items():
+            page.goto(url + "team.html#" + key); page.reload()
+            for k, v in answers.items():
+                page.fill(f"#t-{k}", v)
+            page.click("#tgo")
+            assert all(x in page.inner_text("#out") for x in expect), (key, page.inner_text("#out"))
+        page.goto(url + "team.html#bookkeeper"); page.reload()
+        for k, v in {"price": "10 or 20", "cost": "5", "fix": "9", "n": "4"}.items():
+            page.fill(f"#t-{k}", v)
+        page.click("#tgo")
+        assert page.locator("#out .bad").count() == 1, "two numbers are a question, not a number"
+        # the directory
+        page.goto(url + "jamaica.html"); page.wait_for_selector("html.ready")
+        total = page.evaluate("LARGUS_DIRECTORY.entries.length")
+        assert page.locator("#list .pl").count() == total and fits()
+        assert page.evaluate("LARGUS_DIRECTORY.entries.every(e => e.n && e.town && e.what && /^https:/.test(e.src) && (!e.tel || /^\\+1 \\d{3}-\\d{3}-\\d{4}$/.test(e.tel)))")
+        page.select_option("#kind", "car"); page.select_option("#town", "Port Antonio")
+        assert page.inner_text("#count") == "1 address" and "Eastern" in page.inner_text("#list")
+        page.click("#af button"); assert "name of the business" in page.inner_text("#bad")
+        for k, v in {"biz": "Ann's Bikes", "at": "kingston, jamaica", "what": "we rent out bicycles"}.items():
+            page.fill("#" + k, v)
+        page.check("#yes"); page.click("#af button")
+        assert "where: Kingston, Jamaica" in page.inner_text("#txt") and fits()
         # the order form
         page.goto(url + "team.html#studio")
         page.click("#of button")
