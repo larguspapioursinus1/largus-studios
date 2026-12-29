@@ -15,3 +15,4 @@ One idea per screen: a picture, a name, a line, two buttons. The walk-through wi
 - Only our own scripts (Content-Security-Policy in every page), no cookies, no counters.
 - Pictures as WebP in several sizes; the jpg is for sharing cards.
 - `404.html` for wrong addresses, `.well-known/security.txt` for people who find a leak.
+- `majordomo.js`: Largus in majordomo mode ("Fix a problem with me", or `./?fix`). He listens, asks and works. Here by fixed rules with `team-tools.js`; inside Claude the same file uses the real AI. Test: `python3 tests/test_majordomo.py`.

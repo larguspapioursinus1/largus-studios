@@ -63,7 +63,7 @@ nav a{color:var(--soft);text-decoration:none;font-weight:600;font-size:15px;min-
 <p class="small" id="tsaid" role="status"></p>
 <form class="say" id="tf"><textarea id="tin" rows="1" maxlength="8000" aria-label="Type here" placeholder="Or type here"></textarea><button class="main" id="tsend">Send</button></form>
 <div id="more">
-<div class="row" id="quick"><button type="button" data-go="tell">Report a problem</button><button type="button" data-go="records">Write a request</button><button type="button" data-go="grants">Follow up a grant</button><button type="button" id="meet">Meet the bots</button></div>
+<div class="row" id="quick"><button type="button" class="main" data-go="fix">Fix a problem with me</button><button type="button" data-go="tell">Report a problem</button><button type="button" data-go="records">Write a request</button><button type="button" data-go="grants">Follow up a grant</button><button type="button" id="meet">Meet the bots</button></div>
 <div class="row"><button type="button" class="quiet" id="tend">Finish now</button><button type="button" class="quiet" id="tnew">Start again</button><label class="check" id="aloudbox" hidden><input type="checkbox" id="aloud" checked>Voice on</label></div>
 <style>
 .chat{background:var(--bg);color:var(--ink);border-radius:4px;padding:clamp(16px,2.4vw,28px);margin-top:24px}
@@ -250,6 +250,11 @@ details{border-top:1px solid var(--rule);padding-top:14px}summary{cursor:pointer
 </section>
 <nav aria-label="Main"><a href="#talk">Talk</a><a href="#help">Bots</a><a href="#library">Library</a><a href="#records">Records</a><a href="#grants">Grants</a></nav>
 
+<script src="../hosts/tidy.js"></script>
+<script src="../hosts/waves.js"></script>
+<script src="../hosts/team-data.js"></script>
+<script src="../hosts/team-tools.js"></script>
+<script src="../hosts/majordomo.js"></script>
 <script>
 /*RULES*/
 const OUT=['granted','partial','refused','deferred','fee'];
@@ -373,6 +378,7 @@ function whoIs(q){
   return /\b(who are you|what can you do|your bots|the bots|all bots|which bots|cohors|introduce yourself|introduce yourselves)\b/i.test(q)?whoAll:''}
 const DESKPROMPT=`You are Largus' Cohors, one voice in front of several helpers on an independent page. You are an AI, not the government. Send the message to the one helper that fits:
 "help": a question about Jamaican government records or Hurricane Melissa business grants. Answer it yourself from the FACTS.
+"fix": they have a problem of their own and want it solved or something made: a text, a plan, a calculation, a page, customers.
 "tell": they want to report or describe a problem in Jamaica.
 "learn": they want to learn or understand something, or talk about a book or a school subject.
 "records": they want to write, open or track a records request.
@@ -684,6 +690,7 @@ const noteFor=()=>{const said=talk.turns.map(x=>x.text).join(' ').toLowerCase(),
 /* Hands the visitor to one helper, with what they already said. */
 async function go(k,first=''){
   hush();
+  if(k==='fix'){hush();MJ??=LargusMajordomo();MJ.start(first);return}
   if(k==='desks'){location.hash='help';setTimeout(()=>$('desks').scrollIntoView({block:'center'}),60);return}
   const shut=UNITS.find(u=>u.id===k&&!u.url);if(shut||PUBLIC&&k==='learn'){if(aim!=='ask')setAim('ask');location.hash='talk';hShow(null,shut?`${whoOne(shut)} It works inside Claude, not on this website.`:'Lessons work inside Claude, not on this website. You can keep your books and notes here.','Largus\' Cohors');return}
   if(k==='tell'||k==='learn'){location.hash='talk';aim=k;$('tin').value='';tBlank();if(first){talk.turns.push({me:true,text:first});await tReply(false)}return}
@@ -723,9 +730,9 @@ async function features(){
   use('tts').then(x=>{voice=x;$('aloudbox').hidden=!x});
   use('downloads').then(x=>{if(!x)return;$('dtxt').hidden=false;$('dtxt').addEventListener('click',()=>x.save({filename:`${slug(talk)}.txt`,data:talkText(talk)}).then(()=>{$('wsaid').textContent='Downloaded.'},()=>{$('wsaid').textContent='The download did not go through. Use Copy text.'}))});
   use('dictation').then(x=>{if(!x)return;ear=x;
-    x.onFinal(({text})=>{const b=$('tin');b.value=(b.value+text).replace(/^\s+/,'').slice(0,8000);clearTimeout(quiet);quiet=setTimeout(()=>{if(x.active())heardAll()},2200)});
-    x.onPartial(({text})=>{if(text){clearTimeout(quiet);say(text)}});
-    x.onState(({state,reason})=>{if(state==='listening')say('Listening...');if(state==='idle'){clearTimeout(quiet);if(reason==='unavailable')ear=null;say($('tin').value&&reason!=='stopped'?'Check the text, then press Send.':'')}})});
+    x.onFinal(({text})=>{if(MJ?.dialog.open)return;const b=$('tin');b.value=(b.value+text).replace(/^\s+/,'').slice(0,8000);clearTimeout(quiet);quiet=setTimeout(()=>{if(x.active())heardAll()},2200)});
+    x.onPartial(({text})=>{if(MJ?.dialog.open)return;if(text){clearTimeout(quiet);say(text)}});
+    x.onState(({state,reason})=>{if(MJ?.dialog.open)return;if(state==='listening')say('Listening...');if(state==='idle'){clearTimeout(quiet);if(reason==='unavailable')ear=null;say($('tin').value&&reason!=='stopped'?'Check the text, then press Send.':'')}})});
   use('mcp').then(x=>{if(!x)return;$('gtxt').hidden=$('gsheet').hidden=false;
     const put=async(b,args,done)=>{b.disabled=true;$('wsaid').textContent='Saving to Google Drive...';
       try{const res=await x.callTool('Google Drive','create_file',args),url=Object.values(res?.payload&&typeof res.payload==='object'?res.payload:{}).find(v=>typeof v==='string'&&/^https:\/\/(docs|drive)\.google\.com\//.test(v));
@@ -757,7 +764,7 @@ async function hAsk(){
   try{
     const a=await ask.json([{role:'user',content:DESKPROMPT},{role:'user',content:`QUESTION\n${q}`}],{cache:false});
     if(id!==hrun)return;
-    if(['tell','learn','records','grants'].includes(a?.to)||UNITS.some(u=>u.id===a?.to)){go(a.to,q);return}
+    if(['fix','tell','learn','records','grants'].includes(a?.to)||UNITS.some(u=>u.id===a?.to)){go(a.to,q);return}
     if(a?.to==='who'){const b=ALLBOTS.find(b=>b.id===a.id);hShow(null,b?whoOne(b):whoAll,'Largus\' Cohors');return}
     if(a?.to==='none'){hShow(null,'I can answer questions on records and grants, write up a problem, teach you something, or open another bot. Ask me who the bots are.','Largus\' Cohors');return}
     const d=DESK.find(d=>d.id===a?.id);
@@ -821,6 +828,7 @@ async function uOpen(u){
     if(turn!==uturn)l?.remove?.();else ulive=l}catch{}
 }
 /* One view at a time. */
+let MJ=null;
 const VIEWS=['talk','help','library','records','grants'];
 const route=()=>{const h=location.hash.slice(1),u=UNITS.find(u=>u.id===h&&u.url),v=u?'unit':VIEWS.includes(h)?h:'talk';uClose();if(u)uOpen(u);for(const e of document.querySelectorAll('[data-view]'))e.hidden=e.dataset.view!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+(u?'help':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');scrollTo(0,0)};
 addEventListener('hashchange',route);route();

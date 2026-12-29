@@ -18,7 +18,7 @@
   const TOP = { example: ['Examples', /example|sample|show me|look like/], price: ['The price', /cost|price|much|dollar|expensive|month/], how: ['How it works', /how (does|do|long|will)|work|step|begin|start/] };
   const KIND = [['guest', /guest ?house|hostel|\bb ?(and|&) ?b\b|hotel|lodge/], ['house', /house|villa|apartment|airbnb|cabin|condo|home to rent/], ['cars', /\bcars?\b|vehicle|rental/], ['food', /restaurant|caf|food|\bbar\b|bakery|kitchen|cook/], ['hair', /barber|salon|hair|nail|beauty/], ['tours', /tour|guide|trip|excursion/], ['funeral', /funeral|morgue|mortuary/], ['shop', /shop|store|sell|boutique/]];
   const stay = () => TR[trade][1];
-  const more = () => [...Object.keys(TOP).filter(k => k !== node).map(k => [(seen.has(k) ? '✓ ' : '') + TOP[k][0], () => tell(k), k === next() ? 'sug' : 0]), ['A question', () => tell('ask')], ['Make mine, free', () => open(true), 1], ...(trail.length ? [['One step back', () => { const k = trail.pop(); Q.rec('step', 'went one step back'); tell(k, 'step'); }]] : [])];
+  const more = () => [...Object.keys(TOP).filter(k => k !== node).map(k => [(seen.has(k) ? '✓ ' : '') + TOP[k][0], () => tell(k), k === next() ? 'sug' : 0]), ['A question', () => tell('ask')], ['Fix a problem', () => butler()], ['Make mine, free', () => open(true), 1], ...(trail.length ? [['One step back', () => { const k = trail.pop(); Q.rec('step', 'went one step back'); tell(k, 'step'); }]] : [])];
   const online = (k, t) => { v.online = t; tell(k); };
   function replies(k) {
     if (k === 'yes') return Object.entries(TR).map(([a, t]) => [t[0], () => choose(a)]);
@@ -47,6 +47,7 @@
     asked = t.trim(); const s = asked.toLowerCase(); if (!s) return; const w = window.PROBATOR?.want(s); if (w) { $('own').value = ''; state(w); return; }
     if (/^(go |one step |step )?back$|return/.test(s) && trail.length) return tell(trail.pop(), 'step');
     const one = window.EX[trade].find(e => e.img && s.includes(e.name.toLowerCase().replace(/^the /, ''))); if (one) return view(one);
+    if (/majordomo|\bfix\b|\bsolve\b|(have|got) a problem|help me with/.test(s)) return butler(asked);
     if (node === 'yes') { const k = KIND.find(x => x[1].test(s)); if (k) return choose(k[0]); }
     if (node.startsWith('see-')) { if (/nothing|none|^no\b|not yet/.test(s)) return online('r-none', 'nothing yet'); if (/instagram|facebook|social|tiktok|whatsapp/.test(s)) return online('r-social', 'social media'); if (/^yes|website|site/.test(s)) return online('r-site', 'a website'); }
     const q = QA.find(x => x[2].test(s)); if (q) return tell(q[0]); const p = Object.keys(TOP).find(k => TOP[k][1].test(s)); if (p) return tell(p);
@@ -76,8 +77,9 @@
   const w1 = LargusWave($('hiw'), level, live), w2 = LargusWave($('barw'), level, live), w3 = LargusWave($('askw'), level, live);
   const leave = () => { if (hi.open) hi.close(); };
   $('yes').onclick = () => { on = true; leave(); tell('yes'); };
+  $('fix').onclick = () => { leave(); butler(); };
   $('no').onclick = leave; hi.onclose = () => { w1.stop(); document.body.classList.remove('door'); if (!on) { rest('Talk with Largus', 'I am here whenever you need me'); $('go').focus({ preventScroll: true }); } };
-  if (!location.hash) { document.body.classList.add('door'); hi.showModal(); w1.start(); now = 'hello'; A.src = 'voice/hello.mp3'; A.play().catch(() => { }); }
+  const FIX = /[?&]fix\b/.test(location.search); if (!location.hash && !FIX) { document.body.classList.add('door'); hi.showModal(); w1.start(); now = 'hello'; A.src = 'voice/hello.mp3'; A.play().catch(() => { }); }
 
   /* ---- what is your business ---- */
   $('pick').append(...Object.entries(TR).map(([k, t]) => { const b = ce('button', { type: 'button', textContent: t[0] }); b.dataset.k = k; b.onclick = () => { trade = k; scene(); b.scrollIntoView({ inline: 'center', block: 'nearest' }); }; return b; }));
@@ -96,6 +98,10 @@
   const over = d => { window.PROBATOR?.close(); stopEar(); hush(); wait(); if (d.open) return; stack.push(d); history.pushState({ l: stack.length }, ''); d.showModal(); };
   const layer = (d, after) => { d.onclose = () => { if (quiet.delete(d)) return; if (stack.at(-1) === d) { stack.pop(); history.back(); } after(); }; };
   addEventListener('popstate', () => { if (pending) { const f = pending; pending = null; f(); return; } while (stack.length > (history.state?.l || 0)) stack.pop().close(); });
+  /* majordomo mode: he listens, asks and works. Loaded only when somebody asks for it. */
+  let MJ = null; const load = f => new Promise((ok, no) => { const s = ce('script', { src: f }); s.onload = ok; s.onerror = no; document.head.append(s); });
+  const butler = async first => { try { if (!MJ) { for (const f of ['team-data.js', 'team-tools.js', 'majordomo.js']) await load(f); MJ = LargusMajordomo(); layer(MJ.dialog, () => { if (on && node) state('Your turn'); }); } } catch { state('I could not open that. Check your connection and try again.'); return; } Q.rec('talk', 'majordomo mode'); over(MJ.dialog); MJ.start(first); };
+  if (FIX) setTimeout(() => { rest('Talk with Largus', 'I am here whenever you need me'); butler(); });
   /* close everything, then do the next thing */
   const clear = f => { const n = stack.length; if (hi.open) { on = true; leave(); } if (!n) { f(); return; } for (const d of stack.splice(0).reverse()) { quiet.add(d); d.close(); } $('vwf').replaceChildren(); w3.stop(); hush(); pending = f; history.go(-n); };
   const resume = () => { if (node) tell(node, 'back'); else rest('Talk with Largus', 'I am here whenever you need me'); };
