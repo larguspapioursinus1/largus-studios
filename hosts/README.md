@@ -20,3 +20,7 @@ One idea per screen: a picture, a name, a line, two buttons. The walk-through wi
 ## Morning Tide
 
 `morning-tide.html` and `morning-tide/`: the complete website, 26 pages. Its own style, script and fonts (Bodoni Moda and Hanken Grotesk, SIL Open Font License). `data.js` holds the search list, the hours of the day and the gallery. The booking calendar and its bookings are invented; nothing is sent or stored.
+
+## Two addresses
+
+One push to `main` updates both: https://largus-studios.onrender.com/ (Render, folder `hosts`) and https://larguspapioursinus1.github.io/largus-studios/hosts/ (GitHub Pages, whole repository). Use relative links in pages. `404.html` in this folder is for Render, the one at the top of the repository is for GitHub Pages.
