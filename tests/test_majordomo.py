@@ -84,6 +84,55 @@ with sync_playwright() as p:
         say("Port Antonio")
         q("It is ready")
         assert "Eastern Rent A Car" in page.inner_text("#mj .r")
+        # is it solved? yes closes the case, and its number was on the screen
+        case = page.inner_text("#mj .k p")
+        assert "Priority" in case and "case LC-" in case, case
+        page.click("#mj >> text=Yes, it is solved")
+        q("is closed")
+        # several problems at once: the most serious first, then the next, and nobody says it twice
+        say("My notes are a mess. Our website is down and customers can't book. A customer complained about the breakfast")
+        q("First stop the damage")
+        assert "I hear 3 problems" in page.inner_text("#mj .y") and "Priority 1 of 5, critical" in page.inner_text("#mj .k p") and "without Wi-Fi" in page.inner_text("#mj .t1") and "without Wi-Fi" in page.inner_text("#mj .e")
+        for a in ("The page stays white", "Since this morning", "Guests can book again"):
+            say(a)
+        q("It is written up")
+        mail = page.locator("#mj >> text=Email it to Jawad")
+        page.evaluate("document.querySelector('#mj a.b').addEventListener('click', e => e.preventDefault())")
+        mail.click()
+        href = page.evaluate("decodeURIComponent(document.querySelector('#mj a.b').href)")
+        assert "priority 1" in href and "The page stays white" in href and "My notes are a mess" in href, href
+        page.click("#mj >> text=Next problem")
+        page.wait_for_function("!document.querySelector('#mj .q').textContent.includes('written up')")
+        assert "complained" in page.inner_text("#mj .w p >> nth=0"), page.inner_text("#mj .w")
+        # the person decides how serious it is, and the sum follows
+        page.select_option("#mj .k select >> nth=0", "1")
+        page.select_option("#mj .k select >> nth=1", "1")
+        assert "Priority 1 of 5" in page.inner_text("#mj .k p")
+        page.select_option("#mj .k select >> nth=0", "3")
+        page.select_option("#mj .k select >> nth=1", "3")
+        assert "Priority 5 of 5, can be planned" in page.inner_text("#mj .k p")
+        assert page.evaluate("document.querySelector('#mj .g').scrollWidth <= innerWidth")
+        if os.environ.get("SHOTS"):
+            page.screenshot(path=f"{os.environ['SHOTS']}/mj-case-{width}.png")
+        # not solved: one file for a person, with everything in it
+        say("something else")
+        q("What can I fix for you?")
+        say("I do not know what to charge")
+        for a in ("45", "15", "900", "40"):
+            page.wait_for_timeout(120)
+            say(a)
+        q("Does this solve it?")
+        page.click("#mj >> text=Not yet")
+        q("What is still missing?")
+        say("I also have a loan")
+        q("Everything is in one file")
+        f = page.inner_text("#mj .r")
+        assert all(x in f for x in ("Case LC-", "Problem: I do not know what to charge", "45", "break even", "Still missing: I also have a loan")), f
+        # money gone is never normal
+        page.click("#mj >> text=Something else")
+        say("I was scammed and my money is gone")
+        q("First stop the damage")
+        assert "Priority 2 of 5, high" in page.inner_text("#mj .k p") and "Call your bank now" in page.inner_text("#mj .t1")
         # nobody fits: he asks on and writes it up
         page.click("#mj >> text=Something else")
         say("My roof")
@@ -109,10 +158,11 @@ with sync_playwright() as p:
         page.click("text=Fix a problem with me")
         q("What can I fix for you?")
         page.wait_for_function("document.querySelector('#mj .f').textContent.includes('is an AI')")
-        page.evaluate("""replies.push('SAY: I can help. How many rooms do you have?\\nSTEPS:\\n[>] Understand\\n[ ] Write\\nWORK:\\nNEXT: ask')""")
+        page.evaluate("""replies.push('SAY: I can help. How many rooms do you have?\\nCASE: impact=2 urgency=2\\nSTEPS:\\n[>] Understand\\n[ ] Write\\nWORK:\\nNEXT: ask')""")
         say("Nobody finds my guesthouse")
         q("How many rooms")
         page.wait_for_function("spoken.includes('I can help. How many rooms do you have?')")
+        assert "Priority 3 of 5, normal" in page.inner_text("#mj .k p") and "CASE" not in page.inner_text("#mj .q")
         page.evaluate("""replies.push('SAY: I start now.\\nSTEPS:\\n[x] Understand\\n[>] Look it up\\n[ ] Write\\nWORK:\\nDraft one\\nNEXT: search','SAY: Found it.\\nSTEPS:\\n[x] Understand\\n[x] Look it up\\n[>] Write\\nWORK:\\nDraft two <b>x</b>\\nNEXT: go','WAIT')""")
         say("Three")
         page.wait_for_function("calls.length === 4")

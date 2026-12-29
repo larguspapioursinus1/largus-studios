@@ -100,7 +100,7 @@
   addEventListener('popstate', () => { if (pending) { const f = pending; pending = null; f(); return; } while (stack.length > (history.state?.l || 0)) stack.pop().close(); });
   /* majordomo mode: he listens, asks and works. Loaded only when somebody asks for it. */
   let MJ = null; const load = f => new Promise((ok, no) => { const s = ce('script', { src: f }); s.onload = ok; s.onerror = no; document.head.append(s); });
-  const butler = async first => { try { if (!MJ) { for (const f of ['tidy.js', 'jamaica-directory.js', 'team-data.js', 'team-tools.js', 'majordomo.js']) await load(f); MJ = LargusMajordomo(); layer(MJ.dialog, () => { if (on && node) state('Your turn'); }); } } catch { state('I could not open that. Check your connection and try again.'); return; } Q.rec('talk', 'majordomo mode'); over(MJ.dialog); MJ.start(first); };
+  const butler = async first => { try { if (!MJ) { for (const f of ['tidy.js', 'jamaica-directory.js', 'team-data.js', 'team-tools.js', 'triage.js', 'majordomo.js']) await load(f); MJ = LargusMajordomo(); layer(MJ.dialog, () => { if (on && node) state('Your turn'); }); } } catch { state('I could not open that. Check your connection and try again.'); return; } Q.rec('talk', 'majordomo mode'); over(MJ.dialog); MJ.start(first); };
   if (FIX) setTimeout(() => { rest('Talk with Largus', 'I am here whenever you need me'); butler(); });
   /* close everything, then do the next thing */
   const clear = f => { const n = stack.length; if (hi.open) { on = true; leave(); } if (!n) { f(); return; } for (const d of stack.splice(0).reverse()) { quiet.add(d); d.close(); } $('vwf').replaceChildren(); w3.stop(); hush(); pending = f; history.go(-n); };
