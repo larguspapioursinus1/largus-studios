@@ -25,6 +25,15 @@ CASES = {
     "herald": ({"post": "The best cars! Call us or visit us!"}, ["Change: there are 2 actions: call, visit", "take out “The best”"]),
     "service": ({"wrong": "The car was late and I was hurt", "will": "Call you", "when": "today", "me": "Jawad"}, ["I will call you, today.", "Stop first"]),
     "keeper": ({"html": BAD_PAGE}, ["there are 2 main headings", "1 picture has no description", "1 link goes nowhere", "“the best”"]),
+    "majordomo": ({"notes": "call the bank tomorrow\nbuy paint\nBuy paint."}, ["With a day or time\n☐ Call the bank tomorrow", "The rest\n☐ Buy paint"]),
+    "scouter": ({"what": "Solar", "where": "Groningen"}, ["Tenders"]),
+    "appmaker": ({"who": "Taxi drivers", "job": "Write down rides", "keep": "names and rides"}, ["The one job: Write down rides.", "who can see them"]),
+    "film": ({"who": "A baker", "want": "sell bread", "block": "it rains", "turn": "steam in the window"}, ["Scene 1, 0 to 3 seconds\nClose by, no words: It rains."]),
+    "bpo": ({"notes": "Spoke to Ann Brown, 06 1234 5678, wants internet at home."}, ["Name: Ann Brown", "Phone: 06 1234 5678", "Email: missing", "Wants: Internet at home", "Ask for: email."]),
+    "probator": ({"page": "Price", "did": "See the price", "saw": "Nothing"}, ["What happened: Nothing."]),
+    "polder": ({"inn": "1210", "out": "121", "vat": "21", "home": "700"}, ["VAT to set aside: 189", "after costs and VAT: 900", "after the household: 200"]),
+    "access": ({"got": "2025-01-03"}, ["Friday 31 January 2025", "Friday 14 February 2025"]),
+    "consulent": ({"sent": "2025-08-22"}, ["until Friday 3 October 2025", "may be too late"]),
     "bookkeeper": ({"price": "45", "cost": "15,50", "fix": "900", "n": "40"}, ["Each sale leaves 29.50.", "break even at 31 sales", "is 38.", "Quiet month, 24 sales: you are short 192", "Normal month, 40 sales: 280 stays"]),
 }
 
@@ -48,8 +57,18 @@ with sync_playwright() as p:
         for team in page.evaluate("TEAMS.map(t => [t.id, t.n, t.who.length])"):
             page.click(f'#teams a[href="#{team[0]}"]')
             page.wait_for_function("n => document.getElementById('h').textContent === n", arg=team[1])
-            assert page.locator("#members a").count() == team[2] and page.locator("#plist a").count() and fits()
-        assert set(CASES) == set(page.evaluate("Object.keys(CREW)")) == set(page.evaluate("Object.keys(TOOLS)"))
+            assert page.locator("#members a").count() == team[2] and fits()
+        live = set(page.evaluate("Object.keys(TOOLS).filter(k => TOOLS[k].open)"))
+        everyone = page.evaluate("TEAMS.flatMap(t => t.who)")
+        assert len(everyone) == len(set(everyone)) == 26 and set(CASES) | live == set(everyone) == set(page.evaluate("Object.keys(CREW)")) == set(page.evaluate("Object.keys(TOOLS)"))
+        for key in live:
+            page.goto(url + "team.html#" + key); page.reload()
+            assert page.is_visible("#tlive") and not page.is_visible("#tgo") and fits()
+            assert re.search(r"/cohors/#(help|talk|records|grants|library)$", page.get_attribute("#tlive", "href"))
+        page.goto(url + "team.html#bpo"); page.reload()
+        page.fill("#t-notes", "Ann, card 4111 1111 1111 1111")
+        page.click("#tgo")
+        assert "Take it out first" in page.inner_text("#out")
         for key, (answers, expect) in CASES.items():
             page.goto(url + "team.html")
             page.select_option("#need", key)
@@ -80,7 +99,7 @@ with sync_playwright() as p:
         page.goto(url + "team.html#constructor")
         assert page.inner_text("#h") == "The team"
         if os.environ.get("SHOTS"):
-            for h in ("all", "make", "bookkeeper"):
+            for h in ("all", "checker", "consulent"):
                 page.goto(url + "team.html#" + h); page.reload(); page.screenshot(path=f"{os.environ['SHOTS']}/{h}-{width}.png", full_page=True)
             page.goto(url); page.screenshot(path=f"{os.environ['SHOTS']}/home-{width}.png")
         assert not errors, errors

@@ -35,7 +35,7 @@ with sync_playwright() as p:
             page.wait_for_timeout(80)
             return page.inner_text("#cap")
 
-        assert "one voice for 14 bots" in ask("Who are the bots?")
+        assert "one voice for 26 bots in 7 teams" in ask("Who are the bots?")
         assert "bookkeeper" in ask("What does Polder do?")
         assert "30 days" in ask("They never answered my request")
         assert "30 days" in ask("What is the deadline for a request?")
@@ -46,8 +46,8 @@ with sync_playwright() as p:
 
         page.evaluate("location.hash = 'help'")
         page.wait_for_timeout(50)
-        assert page.locator("#roster li").count() == 14
-        assert page.locator("#roster small").count() == 6
+        assert page.locator("#roster li").count() == 26
+        assert page.locator("#roster a[target=_blank]").count() == 18
 
         page.evaluate("location.hash = 'records'")
         page.fill("#name", "Test Person")

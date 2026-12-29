@@ -89,7 +89,7 @@ nav a{color:var(--soft);text-decoration:none;font-weight:600;font-size:15px;min-
 .crew li{background:var(--bg);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}.crew b{font-size:18px;line-height:1.25}.crew .role{color:var(--link);font-weight:600;font-size:15px}.crew p{margin:0;font-size:15px}.crew .row{margin-top:auto;padding-top:8px;align-items:center}.crew small{color:var(--soft);font-size:14px}
 </style>
 <div class="intro"><p>One voice in front, and a bot for each job behind it.</p><button type="button" id="intro">Introduce the bots</button></div>
-<ul class="crew" id="roster"></ul>
+<div id="roster"></div>
 <h2>10 specialists</h2>
 <style>
 .desks{display:flex;flex-wrap:wrap;gap:8px}.desks button{font-weight:400;text-align:left}.desks button[aria-pressed=true]{background:var(--link);color:var(--bg)}
@@ -356,9 +356,14 @@ const CREW=[
  {id:'deadline',name:'Deadline',role:'Timekeeper',does:'Counts the legal days and says who must act next.',go:'records'},
  {id:'score',name:'Score',role:'Scorekeeper',does:'Counts which authorities answer on time, late or not at all.',go:'records'},
  {id:'grantbot',name:'Grants',role:'Grant follow-up',does:'Checks your Hurricane Melissa grant papers and writes the follow-up letter.',go:'grants'}];
-const ALLBOTS=[...CREW,...UNITS];
+/* The in-house team. Each has a working page on the website; the texts there are leading. */
+const SITE='https://largus-studios.onrender.com/team.html#';
+const HOUSE=[['ceo','CEO','Chief executive','Brings a business to its next paying customer with the least money and time.'],['scout','Scout','Market researcher','Looks up demand, rivals, prices and rules, each with a date and a page.'],['scouter','Scouter','Lookout','Watches one subject: news, tenders and subsidies with a deadline.'],['legatus','Legatus','Business developer','Finds businesses that fit and writes the first letter.'],['exec','Marketing executive','Marketing director','Finds the true reason to choose a business, and the words for it.'],['herald','Herald','Copywriter','Writes and checks posts and adverts.'],['appmaker','App Maker','App builder','Turns your words into a small working app.'],['service','Service','Head of customer service','Prepares answers for customers and for complaints.'],['bpo','BPO Desk','Sign-up clerk','Turns call notes into a clean sign-up.'],['keeper','Keeper','Maintenance and quality','Checks that pages are true, safe and working.'],['probator','Probator','Quality of the website','Notes where visitors get stuck.'],['bookkeeper','Bookkeeper','Financial controller','Shows what a business really earns.']].map(([id,name,role,does])=>({id,name,role,does,web:id}));
+const ALLBOTS=[...CREW,...UNITS,...HOUSE];
+for(const [k,w] of Object.entries({polder:'polder',largus:'majordomo',studios:'studio',access:'access',consulent:'consulent',film:'film'}))UNITS.find(u=>u.id===k).web=w;
+const TEAMS=[['Lead','ceo largus'],['Find','scout scouter legatus'],['Make','exec studios herald appmaker film'],['Care','service bpo keeper probator'],['Money','bookkeeper polder'],['Public','access consulent'],['Jamaica','desk interviewer checker letter deadline score grantbot bibliotheek']].map(([n,l])=>[n,l.split(' ').map(i=>ALLBOTS.find(b=>b.id===i))]);
 const PUBLIC=true;
-const whoAll=`I am Largus' Cohors: one voice for ${ALLBOTS.length} bots.\n${ALLBOTS.map(b=>`${b.name}: ${b.role[0].toLowerCase()+b.role.slice(1)}.`).join('\n')}`;
+const whoAll=`I am Largus' Cohors: one voice for ${ALLBOTS.length} bots in ${TEAMS.length} teams.\n${TEAMS.map(([n,l])=>`${n}: ${l.map(b=>b.name.replace(/^Largus [IV]+, /,'')).join(', ')}.`).join('\n')}\nAsk me about any of them.`;
 const whoOne=b=>`${b.name}: ${b.role[0].toLowerCase()+b.role.slice(1)}. ${b.does}`;
 /* Finds "who are you", "what does Polder do" and the like. Returns text, or '' when it is another question. */
 function whoIs(q){
@@ -803,7 +808,7 @@ shelf();
 }
 /* The user's other apps, shown live inside this one. Voice is off inside; the full page has it. */
 let ulive=null,uturn=0;
-$('roster').innerHTML=ALLBOTS.map(b=>`<li><b>${b.name}</b><span class="role">${b.role}</span><p>${b.does}</p><div class="row">${b.go||b.url?`<button type="button" data-go="${b.go||b.id}">Open</button>`:'<small>Works inside Claude</small>'}</div></li>`).join('');
+$('roster').innerHTML=TEAMS.map(([n,l])=>`<h2>${n}</h2><ul class="crew">${l.map(b=>`<li><b>${b.name}</b><span class="role">${b.role}</span><p>${b.does}</p><div class="row">${b.go||b.url?`<button type="button" data-go="${b.go||b.id}">Open</button>`:''}${b.web?`<a href="${SITE+b.web}" target="_blank" rel="noopener">Page on the website</a>`:''}</div></li>`).join('')}</ul>`).join('');
 $('meet').addEventListener('click',()=>{location.hash='help'});
 $('intro').addEventListener('click',()=>{location.hash='talk';if(aim!=='ask')setAim('ask');hrun++;$('hsend').disabled=false;$('hq').value='';hShow(null,whoAll,'Largus\' Cohors')});
 $('uback').addEventListener('click',()=>{location.hash='help'});
