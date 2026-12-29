@@ -24,7 +24,7 @@
     if (k === 'yes') return Object.entries(TR).map(([a, t]) => [t[0], () => choose(a)]);
     if (k.startsWith('see-')) return [['I have a website', () => online('r-site', 'a website')], ['Social media only', () => online('r-social', 'social media')], ['Nothing yet', () => online('r-none', 'nothing yet')]];
     if (k === 'ask') return [...QA.filter(q => q[0] !== 'a-airbnb' || stay()).map(q => [q[1], () => tell(q[0])]), ['No questions', () => tell('start')]];
-    const m = more(); if (k === 'example') m.unshift(...window.EX[trade].map(e => [e.name, () => view(e), 1])); if (k === 'a-barter') m.unshift(['Open LargusBarterBot', () => view(BB), 1]); if (k === 'a-community') m.unshift(['Open Community', () => view({ href: 'community.html', name: 'Community' }), 1]); if (k === 'a-unknown') m.unshift(['Email my question', 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked), 1]); return m;
+    const m = more(); if (k === 'example') m.unshift(...window.EX[trade].filter(e => e.img).map(e => [e.name, () => view(e), 1]), ['Vacant position', () => vacant(trade), 1]); if (k === 'a-barter') m.unshift(['Open LargusBarterBot', () => view(BB), 1]); if (k === 'a-community') m.unshift(['Open Community', () => view({ href: 'community.html', name: 'Community' }), 1]); if (k === 'a-unknown') m.unshift(['Email my question', 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked), 1]); return m;
   }
   let asked = '';
   const chip = ([t, f, strong]) => { const c = strong === 'sug' ? 'sug' : strong ? 'main' : ''; if (typeof f === 'string') return ce('a', { textContent: t, href: f, className: c, }); const b = ce('button', { type: 'button', textContent: t, className: c }); b.onclick = f; return b; };
@@ -36,7 +36,7 @@
   function speak(k = node) { clearTimeout(slow); if (!voice) { hush(); wait(); return; } $('again').hidden = false; $('again').textContent = 'Pause'; state('Speaking'); say(k, () => wait()); }
   function tell(k, how) {
     window.PROBATOR?.close(); stopEar(); if (!how && node && node !== k) trail.push(node); on = true; node = k; seen.add(k); if (how !== 'back') Q.rec('talk', 'Largus said: ' + W[k].slice(0, 44) + '…'); heard = voice; document.body.classList.add('tour'); $('idle').hidden = true; $('talk').hidden = false; $('barw').hidden = false; w2.start();
-    $('cap').replaceChildren(...speech(k === 'example' ? 'Here are three examples for a business like yours. We made them up. Open one. “Back to Largus” brings you back, and three taps show you the map.' : W[k])); $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
+    $('cap').replaceChildren(...speech(k === 'example' ? 'Here is a complete example for a business like yours. We made it up. “Back to Largus” brings you back, and three taps show you the map. The places beside it are vacant. You can advertise there.' : W[k])); $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
     if (PLACE[k]) $(PLACE[k]).scrollIntoView(); else if (k === 'yes' || k.startsWith('see-')) scrollTo({ top: 0 });
     if (how === 'back') { speak('back'); if (!voice) state('Welcome back'); } else speak();
   }
@@ -46,7 +46,7 @@
   function understand(t) {
     asked = t.trim(); const s = asked.toLowerCase(); if (!s) return; const w = window.PROBATOR?.want(s); if (w) { $('own').value = ''; state(w); return; }
     if (/^(go |one step |step )?back$|return/.test(s) && trail.length) return tell(trail.pop(), 'step');
-    const one = window.EX[trade].find(e => s.includes(e.name.toLowerCase().replace(/^the /, ''))); if (one) return view(one);
+    const one = window.EX[trade].find(e => e.img && s.includes(e.name.toLowerCase().replace(/^the /, ''))); if (one) return view(one);
     if (node === 'yes') { const k = KIND.find(x => x[1].test(s)); if (k) return choose(k[0]); }
     if (node.startsWith('see-')) { if (/nothing|none|^no\b|not yet/.test(s)) return online('r-none', 'nothing yet'); if (/instagram|facebook|social|tiktok|whatsapp/.test(s)) return online('r-social', 'social media'); if (/^yes|website|site/.test(s)) return online('r-site', 'a website'); }
     const q = QA.find(x => x[2].test(s)); if (q) return tell(q[0]); const p = Object.keys(TOP).find(k => TOP[k][1].test(s)); if (p) return tell(p);
@@ -81,8 +81,11 @@
 
   /* ---- what is your business ---- */
   $('pick').append(...Object.entries(TR).map(([k, t]) => { const b = ce('button', { type: 'button', textContent: t[0] }); b.dataset.k = k; b.onclick = () => { trade = k; scene(); b.scrollIntoView({ inline: 'center', block: 'nearest' }); }; return b; }));
-  let nine = true; /* at first: the complete example of every kind of business. After a choice: the three of that kind. */
-  const scene = () => { const all = nine; nine = false; $('see').textContent = W['see-' + trade]; for (const b of $('pick').children) b.setAttribute('aria-pressed', b.dataset.k === trade); $('exh').textContent = all ? 'Nine complete examples' : 'Three examples: ' + TR[trade][0].toLowerCase(); $('kind').value = all ? 'all' : trade; $('cards').classList.toggle('all', all); $('cards').replaceChildren(...(all ? Object.keys(TR).map(k => window.EX[k][0]) : window.EX[trade]).map((e, n) => { const b = ce('button', { type: 'button', className: 'card' }), p = ce('span', { className: 'pic' }); if (e.img) p.append(ce('img', { src: e.img, alt: '', loading: 'lazy', style: 'object-position:' + (e.pos || '50% 50%') })); else p.innerHTML = EXART(e); b.append(p, ce('b', { textContent: e.name }), ce('span', { textContent: all ? Object.values(TR)[n][0].replace('Something else', 'Repair and services') : e.head })); b.onclick = () => view(e); return b; })); };
+  let nine = true; /* at first: the complete example of every kind of business, and a few vacant positions. After a choice: those of that kind. */
+  const kindName = k => TR[k][0].replace('Something else', 'Repair and services');
+  /* a drawing is a vacant position: the space beside the example is for sale. Tapping it asks for the space. */
+  const vacant = k => view({ href: 'space.html?kind=' + k, name: 'Vacant position: ' + kindName(k).toLowerCase() });
+  const scene = () => { const all = nine; nine = false; $('see').textContent = W['see-' + trade]; for (const b of $('pick').children) b.setAttribute('aria-pressed', b.dataset.k === trade); $('exh').textContent = all ? 'Nine complete examples' : 'Examples: ' + TR[trade][0].toLowerCase(); $('kind').value = all ? 'all' : trade; $('cards').classList.toggle('all', all); $('cards').replaceChildren(...(all ? Object.keys(TR).map(k => [window.EX[k][0], k]).concat(['guest', 'food', 'shop'].map(k => [window.EX[k][1], k])) : window.EX[trade].map(e => [e, trade])).map(([e, k]) => { const vac = !e.img; const b = ce('button', { type: 'button', className: 'card' }), p = ce('span', { className: 'pic' }); if (e.img) p.append(ce('img', { src: e.img, alt: '', loading: 'lazy', style: 'object-position:' + (e.pos || '50% 50%') })); else { p.innerHTML = EXART(e); p.firstChild.setAttribute('aria-hidden', 'true'); p.append(ce('em', { textContent: 'Vacant position' })); b.classList.add('vac'); } b.append(p, ce('b', { textContent: vac ? 'Ad needed' : e.name }), ce('span', { textContent: vac ? 'Your business here: ' + kindName(k).toLowerCase() : all ? kindName(k) : e.head })); b.onclick = () => vac ? vacant(k) : view(e); return b; })); };
   $('signs').append(...Object.entries(TR).map(([k, t]) => { const b = ce('button', { type: 'button', textContent: t[0] }); b.onclick = () => { trade = k; chosen = true; scene(); $('example').scrollIntoView(); }; return b; }));
   $('kind').append(ce('option', { value: 'all', textContent: 'One of each' }), ...Object.entries(TR).map(([k, t]) => ce('option', { value: k, textContent: t[0] }))); $('kind').onchange = () => { if ($('kind').value === 'all') nine = true; else { trade = $('kind').value; chosen = true; } scene(); }; scene();
   const bar = () => $('top').classList.toggle('s', scrollY > innerHeight * .72); addEventListener('scroll', bar, { passive: true }); bar();
@@ -115,7 +118,7 @@
   $('mapgo').onclick = () => map.close(); for (const b of document.querySelectorAll('[data-map]')) b.onclick = () => { Q.rec('map', 'opened with the button'); openMap(); };
 
   /* ---- markers on the page itself, one at a time ---- */
-  const MARKS = [['pick', 'Choose your business here. The story and the examples follow your choice.'], ['cards', 'Three examples. Tap one to open it. On a phone, swipe sideways for more.'], ['price', 'This is what it costs. The first draft is free.'], ['go', 'This starts Largus. He asks, and waits for you.'], ['bm', 'Ready? This starts your free draft.']]; let mk = 0;
+  const MARKS = [['pick', 'Choose your business here. The story and the examples follow your choice.'], ['cards', 'Tap an example to open it. A vacant position is a space for your ad.'], ['price', 'This is what it costs. The first draft is free.'], ['go', 'This starts Largus. He asks, and waits for you.'], ['bm', 'Ready? This starts your free draft.']]; let mk = 0;
   function mark() {
     const [id, t] = MARKS[mk], e = id === 'price' ? $('price').querySelector('.big') : $(id); if (id === 'go' || id === 'bm') { } else if (id === 'pick') scrollTo({ top: 0, behavior: 'instant' }); else e.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (id === 'price' || id === 'cards') scrollBy({ top: -30, behavior: 'instant' });
@@ -156,7 +159,7 @@
     $('vwf').replaceChildren(f); $('vwn').textContent = name;
   }
   function view(e) { cur = e; if (e.id) seen.add('example'); over(vw); $('vwb').textContent = node ? 'Back to Largus' : 'Back'; $('vwx').hidden = !e.id; frame(e.href || 'example.html?e=' + e.id, e.name); Q.rec('view', 'opened ' + e.name); }
-  $('vwb').onclick = () => vw.close(); $('vwx').onclick = () => { const l = window.EX[trade]; view(l[(l.indexOf(cur) + 1) % l.length]); }; $('vwm').onclick = () => clear(() => open(true));
+  $('vwb').onclick = () => vw.close(); $('vwx').onclick = () => { const l = Object.values(window.EX).flat().filter(e => e.img); view(l[(l.indexOf(cur) + 1) % l.length]); }; $('vwm').onclick = () => clear(() => open(true));
   layer(vw, () => { $('vwf').replaceChildren(); resume(); });
   for (const a of document.querySelectorAll('footer a[href^=com], footer a[href^=proof], footer a[href^="barter.html"], #barterbot a')) a.onclick = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); view({ href: a.getAttribute('href'), name: a.closest('#barterbot') || a.getAttribute('href').startsWith('barter') ? 'LargusBarterBot' : a.textContent }); };
   $('ftalk').onclick = () => tell(node || 'yes', 'step'); $('fq').onclick = () => tell('ask'); $('fqa').onclick = openQa;
