@@ -8,7 +8,7 @@
 
   $('teams').append(ce('a', { href: '#all', textContent: 'Everyone' }), ...TEAMS.map(t => ce('a', { href: '#' + t.id, textContent: t.n })));
   $('need').append(ce('option', { value: '', textContent: 'Choose' }), ...TEAMS.map(t => ce('optgroup', { label: t.n }, ...t.who.map(k => ce('option', { value: k, textContent: C[k].need }))))); $('need').onchange = () => { if ($('need').value) location.hash = $('need').value; };
-  $('groups').append(...TEAMS.map(t => ce('div', { className: 'grp' }, ce('h3', {}, ce('a', { href: '#' + t.id, textContent: t.n })), ce('p', { textContent: t.d }), ce('div', { className: 'cards' }, ...t.who.map(member), ...t.products.map(([n, d, u]) => card(u, n, d))))));
+  $('groups').append(...TEAMS.map(t => ce('div', { className: 'grp' }, ce('h2', {}, ce('a', { href: '#' + t.id, textContent: t.n })), ce('p', { textContent: t.d }), ce('div', { className: 'cards' }, ...t.who.map(member), ...t.products.map(([n, d, u]) => card(u, n, d))))));
   $('flow').append(...FLOW.map(k => ce('li', {}, ce('a', { href: '#' + k, textContent: C[k].n }))));
 
   const val = () => Object.fromEntries(TOOLS[cur].f.map(([k]) => [k, $('t-' + k).value.trim()]));
@@ -42,5 +42,5 @@
     if (m) { $('role').textContent = m.t; if (cur !== h) { cur = h; tool(); $('done').hidden = $('bad').hidden = true; } $('does').replaceChildren(...m.does.map(x => ce('li', { textContent: x }))); $('may').textContent = m.may; $('you').textContent = m.you; $('to').textContent = m.to + '.'; $('oh').textContent = 'Give ' + m.n + ' a job'; $('bizl').textContent = CITIZEN() ? 'Your business, if you have one' : 'Your business'; $('care').hidden = !CITIZEN(); }
     if (moved) { scrollTo(0, 0); $('h').focus({ preventScroll: true }); }
   }
-  addEventListener('hashchange', () => show(true)); show(false);
+  addEventListener('hashchange', () => show(true)); show(false); document.documentElement.classList.add('ready');
 }

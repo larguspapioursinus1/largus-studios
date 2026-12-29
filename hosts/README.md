@@ -7,3 +7,11 @@ One idea per screen: a picture, a name, a line, two buttons. The walk-through wi
 - `morning-tide.html`, `plan.html`: the example and its plan.
 - No keys, no cookies, no build. Render: Static Site, publish directory `hosts`.
 - `team.html`: the in-house team. `team-data.js` holds teams and job descriptions, `team-tools.js` one tool for each member (fixed rules, no AI), `team.js` the page. A choice is an address, such as `team.html#scout`. Test: `python3 tests/test_team.py`.
+
+## The standard for every page
+
+- WCAG 2.2 AA in the automatic check (axe), no sideways scrolling on 360 px, and room for larger letter spacing.
+- Lighthouse: 95 or more for speed, accessibility and good practice.
+- Only our own scripts (Content-Security-Policy in every page), no cookies, no counters.
+- Pictures as WebP in several sizes; the jpg is for sharing cards.
+- `404.html` for wrong addresses, `.well-known/security.txt` for people who find a leak.

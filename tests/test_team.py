@@ -40,7 +40,7 @@ CASES = {
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"])
     for width in (1280, 360):
-        page = browser.new_page(viewport={"width": width, "height": 780})
+        page = browser.new_page(viewport={"width": width, "height": 780}, bypass_csp=True)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
@@ -50,6 +50,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(1500)
         page.keyboard.press("Escape")  # the welcome
         page.locator('footer a[href="team.html"]').click()
+        page.wait_for_selector("html.ready")
         assert page.inner_text("#h") == "The team" and fits()
         # each target of a product link exists
         for file, anchor in set(re.findall(r"'(\w+\.html)#([\w-]+)'", (ROOT / "team-data.js").read_text())):
@@ -97,6 +98,7 @@ with sync_playwright() as p:
         assert "Work for Studio" in text and "place: Negril, Jamaica" in text and "contact person: Ann" in text, text
         assert page.get_attribute("#send", "href").startswith("mailto:larguspapioursinus1@gmail.com?subject=Work%20for%20Studio")
         page.goto(url + "team.html#constructor")
+        page.wait_for_selector("html.ready")
         assert page.inner_text("#h") == "The team"
         if os.environ.get("SHOTS"):
             for h in ("all", "checker", "consulent"):

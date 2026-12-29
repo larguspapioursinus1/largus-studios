@@ -19,7 +19,7 @@ globalThis.FULLSITE = (e, F, root) => {
     box.append(...c.extras.map((x, k) => check('checkbox', 'x' + k, x[0], x[1] ? money(x[1]) : 'free', v => { on[k] = v; }, on[k], x[3])), out, send, msg, T('p', 'hint', c.note + ' This is an example, so nothing is sent.')); draw(); return box;
   };
   const first = F.nav[0], P = {
-    [first]: () => [T('h1', '', first), ...(F.pic ? [add(T('div', 'pp'), Object.assign(T('img'), F.pic))] : []), ...F.offer.map(o => { const s = T('section', 'of'); return add(s, add(T('div'), T('h2', '', o.n), T('p', 'pr', o.p)), add(T('div'), T('p', '', o.t), li(o.f))); })],
+    [first]: () => [T('h1', '', first), ...(F.pic ? [add(T('div', 'pp'), (({ src, ...o }) => window.PICSET(Object.assign(T('img'), o), src, '100vw'))(F.pic))] : []), ...F.offer.map(o => { const s = T('section', 'of'); return add(s, add(T('div'), T('h2', '', o.n), T('p', 'pr', o.p)), add(T('div'), T('p', '', o.t), li(o.f))); })],
     [F.nav[1]]: () => [T('h1', '', F.story[0]), add(T('section', 'rd'), ...F.story.slice(1).map(p => T('p', '', p)))],
     [F.nav[2]]: () => [T('h1', '', F.guide[0]), ...F.guide[1].map(([h, p]) => add(T('section', 'rd'), T('h2', '', h), T('p', '', p)))],
     Questions: () => [T('h1', '', 'People ask'), add(T('section', 'rd'), ...F.qa.map(([q, a], k) => { const d = add(T('details'), T('summary', '', q), T('p', '', a)); d.open = !k; return d; }))],
