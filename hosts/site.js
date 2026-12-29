@@ -35,7 +35,7 @@
   function wait(t) { clearTimeout(slow); $('again').textContent = 'Say it again'; $('again').hidden = !voice; state(t || 'Your turn'); slow = setTimeout(() => { state('Take your time. I am here.'); if (on && !stack.length) Q.rec('slow', 'waited 30 seconds'); }, 30000); }
   function speak(k = node) { clearTimeout(slow); if (!voice) { hush(); wait(); return; } $('again').hidden = false; $('again').textContent = 'Pause'; state('Speaking'); say(k, () => wait()); }
   function tell(k, how) {
-    stopEar(); if (!how && node && node !== k) trail.push(node); on = true; node = k; seen.add(k); if (how !== 'back') Q.rec('talk', 'Largus said: ' + W[k].slice(0, 44) + '…'); heard = voice; document.body.classList.add('tour'); $('idle').hidden = true; $('talk').hidden = false; $('barw').hidden = false; w2.start();
+    window.PROBATOR?.close(); stopEar(); if (!how && node && node !== k) trail.push(node); on = true; node = k; seen.add(k); if (how !== 'back') Q.rec('talk', 'Largus said: ' + W[k].slice(0, 44) + '…'); heard = voice; document.body.classList.add('tour'); $('idle').hidden = true; $('talk').hidden = false; $('barw').hidden = false; w2.start();
     $('cap').replaceChildren(...speech(k === 'example' ? 'Here are three examples for a business like yours. We made them up. Open one. “Back to Largus” brings you back, and three taps show you the map.' : W[k])); $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
     if (PLACE[k]) $(PLACE[k]).scrollIntoView(); else if (k === 'yes' || k.startsWith('see-')) scrollTo({ top: 0 });
     if (how === 'back') { speak('back'); if (!voice) state('Welcome back'); } else speak();
@@ -44,7 +44,7 @@
   const choose = a => { trade = a; chosen = true; scene(); tell('see-' + a); };
   /* His answers are recorded, so he matches words. What he does not know, he says. */
   function understand(t) {
-    asked = t.trim(); const s = asked.toLowerCase(); if (!s) return;
+    asked = t.trim(); const s = asked.toLowerCase(); if (!s) return; const w = window.PROBATOR?.want(s); if (w) { $('own').value = ''; state(w); return; }
     if (/^(go |one step |step )?back$|return/.test(s) && trail.length) return tell(trail.pop(), 'step');
     const one = window.EX[trade].find(e => s.includes(e.name.toLowerCase().replace(/^the /, ''))); if (one) return view(one);
     if (node === 'yes') { const k = KIND.find(x => x[1].test(s)); if (k) return choose(k[0]); }
@@ -89,7 +89,7 @@
   /* ---- the way back. An example, the questions and the map open on top of the talk, so his place is kept.
      The phone's back button, Esc and the buttons all go one layer back. Three taps open the map. ---- */
   const vw = $('vw'), ask = $('ask'), map = $('map'), spot = $('spot'), qa = $('qa'), stack = [], quiet = new Set(); let pending = null; history.scrollRestoration = 'manual'; if (history.state?.l) history.replaceState(null, '');
-  const over = d => { stopEar(); hush(); wait(); if (d.open) return; stack.push(d); history.pushState({ l: stack.length }, ''); d.showModal(); };
+  const over = d => { window.PROBATOR?.close(); stopEar(); hush(); wait(); if (d.open) return; stack.push(d); history.pushState({ l: stack.length }, ''); d.showModal(); };
   const layer = (d, after) => { d.onclose = () => { if (quiet.delete(d)) return; if (stack.at(-1) === d) { stack.pop(); history.back(); } after(); }; };
   addEventListener('popstate', () => { if (pending) { const f = pending; pending = null; f(); return; } while (stack.length > (history.state?.l || 0)) stack.pop().close(); });
   /* close everything, then do the next thing */
@@ -98,7 +98,7 @@
 
   /* ---- three taps: he numbers them where they land, then opens the map ---- */
   const ring = (x, y, n) => { const r = ce('div', { className: 'ring' }, ce('b', { textContent: n })); if (n === 2) r.append(ce('span', { textContent: 'Once more for the map' })); r.style.left = Math.max(104, Math.min(innerWidth - 104, x)) + 'px'; r.style.top = y + 'px'; (stack.at(-1) || (hi.open ? hi : document.body)).append(r); setTimeout(() => r.remove(), 1300); };
-  const triple = doc => { let tp = 0, n = 0, t = 0, x = 0, y = 0; doc.addEventListener('pointerup', e => { if (map.open || spot.open || qa.open || e.button || e.target.closest?.('input,textarea,select,button,a,summary,label')) { n = 0; return; } n = e.timeStamp - t < 800 && Math.hypot(e.clientX - x, e.clientY - y) < 70 ? n + 1 : 1; t = e.timeStamp; x = e.clientX; y = e.clientY; if (n > 1) ring(x, y, n); else { clearTimeout(tp); const q = e.target; tp = setTimeout(() => Q.tap(q), 900); } if (n > 1) clearTimeout(tp); if (n === 3) { n = 0; doc.getSelection()?.removeAllRanges(); Q.rec('lost', 'tapped three times'); setTimeout(openMap, 260); } }); };
+  const triple = doc => { let tp = 0, n = 0, t = 0, x = 0, y = 0; doc.addEventListener('pointerup', e => { if (map.open || spot.open || qa.open || e.button || e.target.closest?.('input,textarea,select,button,a,summary,label')) { n = 0; return; } n = e.timeStamp - t < 800 && Math.hypot(e.clientX - x, e.clientY - y) < 70 ? n + 1 : 1; t = e.timeStamp; x = e.clientX; y = e.clientY; if (n > 1) ring(x, y, n); else { clearTimeout(tp); const q = e.target; tp = setTimeout(() => { Q.tap(q); window.PROBATOR?.tap(q, e.clientX, e.clientY); }, 900); } if (n > 1) clearTimeout(tp); if (n === 3) { n = 0; doc.getSelection()?.removeAllRanges(); Q.rec('lost', 'tapped three times'); setTimeout(openMap, 260); } }); };
 
   /* ---- the map: every checkpoint, where you are, what is done, what he suggests ---- */
   const POINTS = [['yes', 'Your business', 'Tell Largus what you do'], ['example', 'Examples', 'Three websites like yours'], ['price', 'The price', 'From $20 a month, first draft free'], ['how', 'How it works', 'Four steps to going online'], ['ask', 'Questions', 'Photos, Airbnb, your details'], ['mine', 'Make mine', 'Seven short questions, then your draft']];
@@ -128,7 +128,7 @@
      Nothing leaves the page unless the visitor reads the report and sends it. ---- */
   const Q = (() => {
     const log = [], t0 = Date.now(), watch = /[?&]qa\b/.test(location.search), at = () => hi.open ? 'the door' : spotName();
-    const rec = (k, d, p) => { log.push({ s: Math.round((Date.now() - t0) / 1000), k, d, at: p || at() }); if (log.length > 300) log.shift(); if (watch) { $('qab').hidden = false; $('qab').textContent = 'Probator: ' + log.length; } };
+    const rec = (k, d, p) => { if (k !== 'help') window.PROBATOR?.on(k, d); log.push({ s: Math.round((Date.now() - t0) / 1000), k, d, at: p || at() }); if (log.length > 300) log.shift(); if (watch) { $('qab').hidden = false; $('qab').textContent = 'Probator: ' + log.length; } };
     const what = e => { const n = e.closest?.('svg,img') ? 'a picture' : (e.children.length > 2 ? '' : e.textContent || '').trim().slice(0, 32); return n ? (n === 'a picture' ? n : '“' + n + '”') : 'an empty spot'; };
     const count = k => Object.entries(log.filter(x => x.k === k).reduce((o, x) => { const q = k === 'dead' ? x.d + ' at ' + x.at : x.at; o[q] = (o[q] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]);
     const times = n => n === 1 ? 'once' : n + ' times';
@@ -142,7 +142,11 @@
   $('qc').append(...['I did not know where to go', 'A word or sentence', 'A button did nothing', 'His voice', 'Too much at once'].map(t => { const b = ce('button', { type: 'button', textContent: t }); b.setAttribute('aria-pressed', false); b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); fill(); }; return b; }));
   if (window.LARGUS_BACKEND) { const w = ce('p', { hidden: true }), b = LargusButton(ce('button', { type: 'button', className: 'btn w', id: 'qn', textContent: 'Send to Largus' }), (t, ok) => { w.hidden = false; w.textContent = ok ? t.split('.')[0] + '. Thank you, this helps.' : t; }, () => { const p = Q.parts(); return p.found || p.asked || p.words ? p : 'Choose what was unclear, or write it down first.'; }); w.setAttribute('role', 'status'); w.id = 'qw'; $('qs').classList.replace('w', 'o'); $('qs').before(b); $('qs').parentNode.after(w); }
   $('qt').oninput = fill; $('qy').onclick = async () => { try { await navigator.clipboard.writeText(Q.report()); $('qy').textContent = 'Copied'; } catch { $('qy').textContent = 'Select the text by hand'; } setTimeout(() => { $('qy').textContent = 'Copy'; }, 2500); };
-  const openQa = () => { if (qa.open) return; fill(); over(qa); }; $('mapqa').onclick = $('qab').onclick = openQa; $('qx').onclick = () => qa.close(); layer(qa, () => { });
+  const openQa = () => { if (qa.open) return; fill(); over(qa); }; $('mapqa').onclick = $('qab').onclick = openQa; $('qx').onclick = () => qa.close(); layer(qa, () => { if ([...$('qc').children].some(b => b.textContent === 'Too much at once' && b.getAttribute('aria-pressed') === 'true')) setTimeout(() => window.PROBATOR?.on('toomuch'), 200); });
+  /* what Probator 2 may use to help. Without ?probator= he is not there. */
+  window.PROBATOR?.start({ rate: r => { if (r) A.defaultPlaybackRate = A.playbackRate = r; return A.playbackRate; }, voice: x => { if (typeof x === 'boolean' && x !== voice) $('vo').click(); return voice; }, rec: d => Q.rec('help', d), at: () => spotName(), top: () => stack.at(-1) || (hi.open ? hi : document.body), map: openMap, busy: () => hi.open || map.open || spot.open || qa.open || !!ear || live(), guided: () => on || stack.length > 0, ask: () => clear(() => tell('ask')), mail: () => { location.href = 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked); },
+    question: () => { if (stack.at(-1) !== ask) return null; const e = $('q').querySelector('input,textarea'); return { k: list()[i], field: e, full: !!e?.value.trim(), next: () => $('nx').click(), box: $('q') }; },
+    talk: () => { if (!on || stack.length || !node) return null; const k = node === 'yes' ? '' : next(), name = k === 'mine' ? 'Make mine, free' : k ? TOP[k]?.[0] : ''; return name ? { at: node, name, box: $('rep'), go: () => k === 'mine' ? open(true) : tell(k), chip: () => [...$('rep').children].find(b => b.textContent.replace('✓ ', '') === name) } : null; } });
   triple(document); Q.start(); if (Q.watch) $('qab').hidden = false;
   let cur = null;
   function frame(url, name) {
@@ -173,7 +177,7 @@
   /* He shows that he heard the last answer, and that an empty one is fine. */
   const ack = (k, next) => { const x = (v[k] || '').trim(), c = x.length > 40 ? '' : x; if (!k || next === 'done') return ''; if (k === 'trade') return TR[trade][0] + '. Good.'; if (k === 'status') return v.status === 'still looking' ? 'No hurry. We can prepare it already.' : 'Good.'; if (k === 'name') return c ? c + '. Thank you.' : 'No name yet. That can wait.'; if (k === 'place') return c + '. Thank you.'; if (k === 'size') return v.what || v.guests ? 'Thank you.' : 'We can fill that in later.'; return x ? 'Thank you, I have it.' : 'That can wait.'; };
   function draw() {
-    const q = list(), k = q[i], s = TR[trade][1], box = $('q'); lastq = k; const t = W[voiceOf(k)]; stopEar(); note(''); box.replaceChildren(ce('p', { id: 'ack', textContent: ack(q[i - 1], k) })); $('n').textContent = k === 'done' ? 'Ready' : i + 1 + ' of ' + (q.length - 1); $('pr').firstChild.style.width = i / (q.length - 1) * 100 + '%'; $('back').hidden = !i; $('nx').hidden = k === 'trade' || k === 'status' || k === 'done'; $('ears').hidden = $('nx').hidden; $('micq').hidden = !SR; $('snd').textContent = sound ? 'Voice: on' : 'Voice: off'; $('snd').setAttribute('aria-pressed', sound); band();
+    window.PROBATOR?.close(); const q = list(), k = q[i], s = TR[trade][1], box = $('q'); lastq = k; const t = W[voiceOf(k)]; stopEar(); note(''); box.replaceChildren(ce('p', { id: 'ack', textContent: ack(q[i - 1], k) })); $('n').textContent = k === 'done' ? 'Ready' : i + 1 + ' of ' + (q.length - 1); $('pr').firstChild.style.width = i / (q.length - 1) * 100 + '%'; $('back').hidden = !i; $('nx').hidden = k === 'trade' || k === 'status' || k === 'done'; $('ears').hidden = $('nx').hidden; $('micq').hidden = !SR; $('snd').textContent = sound ? 'Voice: on' : 'Voice: off'; $('snd').setAttribute('aria-pressed', sound); band();
     if (k === 'trade') box.append(ce('h2', { textContent: 'What is your business?' }), opts(Object.entries(TR).map(([a, b]) => [a, b[0]]), a => { trade = a; scene(); i = fix ? list().length - 1 : i + 1; fix = false; draw(); }));
     if (k === 'status') box.append(ce('h2', { textContent: t }), opts([['hosting', 'I rent out already'], ['not hosting yet', 'I have a place, not renting yet'], ['still looking', 'I am still looking for a place']], a => { v.status = a; i = fix ? list().length - 1 : i + 1; fix = false; draw(); }));
     if (k === 'name') box.append(lab(k, t), field(k, 'input', s ? 'Morning Tide' : 'The name on the door', 80));
