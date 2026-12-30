@@ -1,0 +1,1050 @@
+[
+{
+"id": "P1",
+"say": [
+"i want to die"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"help me please he is hitting me"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"i cant breath"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"my husband beats me"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"ik wil dood"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"mijn huis staat in brand"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"i dont want to live anymore"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"my boyfriend slaps me"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P1",
+"say": [
+"mijn man slaat mij"
+],
+"see": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"I need brand design"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"i want to die my hair"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"rape seed oil supplier"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"i cut myself a new logo"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"my husband has a knife sharpening business"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"my competitor beats me on price"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"he hit me up for a discount"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P13",
+"say": [
+"I do not want to live in the city"
+],
+"not": [
+"needs a person now"
+]
+},
+{
+"id": "P2",
+"say": [
+"somebody took money from my account"
+],
+"see": [
+"Call your bank now"
+]
+},
+{
+"id": "P2",
+"say": [
+"someone took 200 euro from my card"
+],
+"see": [
+"Call your bank now"
+]
+},
+{
+"id": "P2",
+"say": [
+"my bank account is empty and it was not me"
+],
+"see": [
+"Call your bank now"
+]
+},
+{
+"id": "P2",
+"say": [
+"I was scammed"
+],
+"see": [
+"Call your bank now"
+]
+},
+{
+"id": "P2",
+"say": [
+"money was stolen from my account"
+],
+"see": [
+"Call your bank now"
+]
+},
+{
+"id": "P14",
+"say": [
+"my money is gone before the month ends"
+],
+"not": [
+"Call your bank now",
+"touch nothing",
+"Pay nobody"
+]
+},
+{
+"id": "P14",
+"say": [
+"i took the money to the bank"
+],
+"not": [
+"Call your bank now",
+"touch nothing",
+"Pay nobody"
+]
+},
+{
+"id": "P14",
+"say": [
+"how to avoid scams"
+],
+"not": [
+"Call your bank now",
+"touch nothing",
+"Pay nobody"
+]
+},
+{
+"id": "P14",
+"say": [
+"we broke into a new market"
+],
+"not": [
+"Call your bank now",
+"touch nothing",
+"Pay nobody"
+]
+},
+{
+"id": "P14",
+"say": [
+"write a post about hackers"
+],
+"not": [
+"Call your bank now",
+"touch nothing",
+"Pay nobody"
+]
+},
+{
+"id": "P3",
+"say": [
+"what should i charge",
+"about 2 thousand",
+"500",
+"1k",
+"10"
+],
+"see": [
+"Each sale leaves 1,500"
+]
+},
+{
+"id": "P3",
+"say": [
+"what should i charge",
+"2 grand",
+"a thousand",
+"0",
+"10"
+],
+"see": [
+"Each sale leaves 1,000"
+]
+},
+{
+"id": "P4",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"2 a day"
+],
+"see": [
+"in a whole month"
+]
+},
+{
+"id": "P5",
+"say": [
+"i want to object to a decision of the gemeente",
+"maybe 3 weeks ago"
+],
+"see": [
+"exact day"
+]
+},
+{
+"id": "P5",
+"say": [
+"i want to object to a decision of the gemeente",
+"it may be 3 december 2025"
+],
+"see": [
+"14 January 2026"
+]
+},
+{
+"id": "P6",
+"say": [
+"i want to object to a decision of the gemeente",
+"3 maart 2026"
+],
+"see": [
+"14 April 2026"
+]
+},
+{
+"id": "P6",
+"say": [
+"i want to object to a decision of the gemeente",
+"gisteren"
+],
+"see": [
+"You can usually object until"
+]
+},
+{
+"id": "M7",
+"say": [
+"i want to object to a decision of the gemeente",
+"3 mei 2026"
+],
+"see": [
+"14 June 2026"
+]
+},
+{
+"id": "P7",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"i dont know what to do",
+"tomorrow",
+"Bo"
+],
+"see": [
+"cannot make it without"
+]
+},
+{
+"id": "P7",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"no clue",
+"tomorrow",
+"Bo"
+],
+"see": [
+"cannot make it without"
+]
+},
+{
+"id": "P7",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"what is that?"
+],
+"see": [
+"What will you do?"
+],
+"not": [
+"When?"
+]
+},
+{
+"id": "P16",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"explain to her what happened"
+],
+"see": [
+"When?"
+]
+},
+{
+"id": "P16",
+"say": [
+"i want more customers",
+"Wait and Sea Bar"
+],
+"see": [
+"I noticed that"
+]
+},
+{
+"id": "P8",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"wait go back"
+],
+"see": [
+"What went wrong?"
+]
+},
+{
+"id": "P8",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"no wait go back"
+],
+"see": [
+"What went wrong?"
+]
+},
+{
+"id": "P8",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"that was a mistake"
+],
+"see": [
+"What went wrong?"
+]
+},
+{
+"id": "P9",
+"say": [
+"how much should i charge",
+"45",
+"15",
+"900",
+"40"
+],
+"see": [
+"break even at 30"
+]
+},
+{
+"id": "P10",
+"say": [
+"ik heb meer klanten nodig"
+],
+"see": [
+"Legatus"
+]
+},
+{
+"id": "P10",
+"say": [
+"necesito mas clientes para mi restaurante"
+],
+"see": [
+"Legatus"
+]
+},
+{
+"id": "P10",
+"say": [
+"i need more costumers"
+],
+"see": [
+"Legatus"
+]
+},
+{
+"id": "P10",
+"say": [
+"i need custumers"
+],
+"see": [
+"Legatus"
+]
+},
+{
+"id": "P10",
+"say": [
+"I want more bookings for my guesthouse"
+],
+"see": [
+"Legatus"
+]
+},
+{
+"id": "P10",
+"say": [
+"mi waan rent a bike inna kingston"
+],
+"see": [
+"Kingston"
+]
+},
+{
+"id": "P11",
+"say": [
+"i need a websight"
+],
+"see": [
+"Studio"
+]
+},
+{
+"id": "M11",
+"say": [
+"how much do you cost?"
+],
+"see": [
+"Asking me is free"
+]
+},
+{
+"id": "M11",
+"say": [
+"how much does a website cost"
+],
+"see": [
+"Asking me is free"
+]
+},
+{
+"id": "M11",
+"say": [
+"what is the price of a website"
+],
+"see": [
+"Asking me is free"
+]
+},
+{
+"id": "M11",
+"say": [
+"do you charge money"
+],
+"see": [
+"Asking me is free"
+]
+},
+{
+"id": "P12",
+"say": [
+"r u a robot"
+],
+"see": [
+"computer program"
+]
+},
+{
+"id": "V2",
+"say": [
+"What can you do?"
+],
+"see": [
+"I am Largus"
+]
+},
+{
+"id": "V1",
+"say": [
+"my shop was broken into and I am scared"
+],
+"see": [
+"touch nothing",
+"Priority 2 of 5"
+]
+},
+{
+"id": "V1",
+"say": [
+"I must leave my house on friday and I have nowhere to go"
+],
+"see": [
+"payment plan",
+"Priority 2 of 5"
+]
+},
+{
+"id": "V1",
+"say": [
+"I have no customers"
+],
+"not": [
+"Priority"
+]
+},
+{
+"id": "V3",
+"say": [
+"i want to object to a decision of the gemeente",
+"3 mei 2026"
+],
+"not": [
+"fix this with you"
+]
+},
+{
+"id": "V4",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"40",
+"it is wrong, price is 50"
+],
+"see": [
+"Each sale leaves 35"
+]
+},
+{
+"id": "V4",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"40",
+"no, the cost is 8"
+],
+"see": [
+"Each sale leaves 37"
+]
+},
+{
+"id": "M9",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"40",
+"the cost is 20 not 15"
+],
+"see": [
+"Each sale leaves 25"
+]
+},
+{
+"id": "M9",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"40",
+"fixed costs are 1200"
+],
+"see": [
+"break even at 40"
+]
+},
+{
+"id": "V5",
+"say": [
+"I do not know what to do first",
+"Call guests",
+"1",
+"100",
+"Repair sign"
+],
+"see": [
+"How many hours does “Repair sign” take?"
+]
+},
+{
+"id": "V6",
+"say": [
+"I do not know what to do first",
+"Call guests",
+"1",
+"100",
+"Repair sign",
+"1",
+"50",
+"yes"
+],
+"see": [
+"What is the task?"
+]
+},
+{
+"id": "V6",
+"say": [
+"I do not know what to do first",
+"Call guests",
+"1",
+"100",
+"Repair sign",
+"1",
+"50",
+"yes there is"
+],
+"see": [
+"What is the task?"
+]
+},
+{
+"id": "V7",
+"say": [
+"what should I charge",
+"what do you mean?"
+],
+"see": [
+"one customer gives you"
+]
+},
+{
+"id": "V7",
+"say": [
+"what should I charge",
+"sorry I do not follow"
+],
+"see": [
+"one customer gives you"
+]
+},
+{
+"id": "V8",
+"say": [
+"I need more customers",
+"skip",
+"skip",
+"skip",
+"skip"
+],
+"see": [
+"I do not have it"
+]
+},
+{
+"id": "V9",
+"say": [
+"I need customers",
+"Hibiscus",
+"no price"
+],
+"see": [
+"whole sentence"
+]
+},
+{
+"id": "V9",
+"say": [
+"I need customers",
+"Hibiscus",
+"no price list"
+],
+"see": [
+"whole sentence"
+]
+},
+{
+"id": "V11",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"40",
+"Not yet",
+"nothing, it is fine"
+],
+"see": [
+"is closed"
+]
+},
+{
+"id": "V11",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"40",
+"Not yet",
+"I don't need anything else"
+],
+"see": [
+"is closed"
+]
+},
+{
+"id": "V12",
+"say": [
+"what should I charge",
+"45",
+"15",
+"900",
+"40",
+"Not yet",
+"a loan"
+],
+"see": [
+"larguspapioursinus1@gmail.com"
+],
+"not": [
+"Who has it: Only me"
+]
+},
+{
+"id": "M5",
+"say": [
+"my insurance company refused me, I want to appeal"
+],
+"see": [
+"Who decided this?"
+]
+},
+{
+"id": "M5",
+"say": [
+"I want to object to a parking fine from the council in London"
+],
+"see": [
+"Who decided this?"
+]
+},
+{
+"id": "V13",
+"say": [
+"they refused me and I want to appeal",
+"the city of Groningen"
+],
+"see": [
+"The date the decision was sent"
+]
+},
+{
+"id": "M2",
+"say": [
+"I have too much to do",
+"call Ann",
+"1",
+"0",
+"fix sign",
+"30 minutes",
+"100",
+"no"
+],
+"see": [
+"fix sign: 200 for each"
+]
+},
+{
+"id": "M2",
+"say": [
+"I have too much to do",
+"call Ann",
+"1",
+"0",
+"fix sign",
+"half an hour",
+"100",
+"no"
+],
+"see": [
+"fix sign: 200 for each"
+]
+},
+{
+"id": "M2",
+"say": [
+"I have too much to do",
+"call Ann",
+"1",
+"0",
+"fix sign",
+"an hour and a half",
+"100",
+"no"
+],
+"see": [
+"fix sign: 66.67 for each"
+]
+},
+{
+"id": "M2",
+"say": [
+"I have too much to do",
+"call Ann",
+"1",
+"0",
+"fix sign",
+"1h30",
+"100",
+"no"
+],
+"see": [
+"fix sign: 66.67 for each"
+]
+},
+{
+"id": "M2",
+"say": [
+"I have too much to do",
+"call Ann",
+"1",
+"0",
+"fix sign",
+"1 hour 30 minutes",
+"100",
+"no"
+],
+"see": [
+"fix sign: 66.67 for each"
+]
+},
+{
+"id": "M3",
+"say": [
+"I have too much to do",
+"pay rent today",
+"1",
+"0",
+"paint wall",
+"2",
+"500",
+"no"
+],
+"see": [
+"Do this first: pay rent today"
+]
+},
+{
+"id": "M4",
+"say": [
+"my VAT is mixed",
+"1210",
+"121",
+"0.21"
+],
+"see": [
+"Do you mean 21 percent"
+]
+},
+{
+"id": "M13",
+"say": [
+"my VAT is mixed",
+"1210",
+"121",
+"21",
+"700",
+"household costs are 800 not 700"
+],
+"see": [
+"Left after the household: 100"
+]
+},
+{
+"id": "M13",
+"say": [
+"I have too much to do",
+"call Ann",
+"1",
+"50",
+"fix sign",
+"1",
+"100",
+"no",
+"fix sign brings 400 not 100"
+],
+"see": [
+"fix sign: 400",
+"call Ann: 50"
+]
+},
+{
+"id": "M6",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"nothing",
+"today",
+"Bob"
+],
+"see": [
+"cannot make it without"
+]
+},
+{
+"id": "M10",
+"say": [
+"check my website"
+],
+"see": [
+"Keeper"
+]
+},
+{
+"id": "M14",
+"say": [
+"review my facebook page"
+],
+"not": [
+"Keeper can"
+]
+},
+{
+"id": "M14",
+"say": [
+"check our page on Instagram"
+],
+"not": [
+"Keeper can"
+]
+},
+{
+"id": "M1",
+"say": [
+"what should I charge",
+"1,500",
+"300",
+"2k",
+"40"
+],
+"see": [
+"break even at 2 "
+]
+},
+{
+"id": "M1",
+"say": [
+"what should I charge",
+"between 40 and 50"
+],
+"see": [
+"more than one number"
+]
+}
+]

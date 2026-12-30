@@ -9,5 +9,8 @@ globalThis.TIDY = (() => {
   /* a list only when the person wrote one: separate lines, bullets, semicolons, or three short things with commas */
   const list = s => { let p = one(s).split(/\n+|;\s*|\s*[•·]\s*/).map(x => x.replace(/^[-–*]\s+|^\d+[.)]\s+/, '').trim()).filter(Boolean); if (p.length === 1 && !/[.!?]\s+\p{Lu}/u.test(p[0]) && !/\d,\d/.test(p[0])) { const c = p[0].replace(/[.]$/, '').split(/,\s+(?:and\s+)?/).filter(Boolean); if (c.length > 2 && c.every(x => x.split(' ').length <= 9)) p = c; else if (c.length === 2 && / and /.test(c[1]) && c.every(x => x.split(' ').length <= 9)) p = [c[0], ...c[1].split(/ and (.+)/).slice(0, 2)]; } return p.map(line); };
   const lower = s => /^\p{Lu}(\p{Ll}| )/u.test(s) && !/^(I|Dutch|English|French|German|Spanish|Instagram|TikTok|YouTube|WhatsApp)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
-  return { line, words, place, list, lower };
+  /* "2k", "2 thousand" and "1.5 million" are amounts, not a 2 */
+  const amount = s => String(s ?? '').replace(/(\d) (?=\d{3}\b)/g, '$1').replace(/(\d[\d.,]*) ?(k|grand|thousand|duizend|mil|hundred|honderd|million|miljoen)\b/gi, (m, n, u) => { const x = Number(/^\d{1,3}(?:[.,]\d{3})+$/.test(n) ? n.replace(/[.,]/g, '') : n.replace(',', '.')); return Number.isFinite(x) ? String(Math.round(x * ({ k: 1e3, grand: 1e3, thousand: 1e3, duizend: 1e3, mil: 1e3, hundred: 100, honderd: 100 }[u.toLowerCase()] || 1e6) * 100) / 100) : m; });
+  const per = s => /\b(?:a|per) (?:month|maand)\b/i.test(s || '') ? '' : /\b(?:a|an|per|each|every|one) (day|week|year)\b|\b(daily|weekly|yearly)\b|\bper (dag|jaar)\b/i.exec(s || '')?.slice(1).find(Boolean) || '';
+  return { amount, per, line, words, place, list, lower };
 })();

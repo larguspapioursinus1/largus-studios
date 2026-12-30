@@ -86,7 +86,7 @@ with sync_playwright() as p:
         assert "Eastern Rent A Car" in page.inner_text("#mj .r")
         # is it solved? yes closes the case, and its number was on the screen
         case = page.inner_text("#mj .k p")
-        assert "Priority" in case and "case LC-" in case, case
+        assert "Case LC-" in case and "How serious" in case, case
         page.click("#mj >> text=Yes, it is solved")
         q("is closed")
         # several problems at once: the most serious first, then the next, and nobody says it twice
@@ -136,14 +136,23 @@ with sync_playwright() as p:
         # nobody fits: he asks on and writes it up
         page.click("#mj >> text=Something else")
         say("My roof")
-        q("Tell me a little more")
-        say("it is blue")
         q("Which of these")
         page.click("#mj >> text=None of these")
         for a in ("Rain comes in", "Since May", "Dry"):
             say(a)
         q("It is written up")
-        assert "Problem: My roof it is blue\nExample: Rain comes in" in page.inner_text("#mj .r")
+        assert "Problem: My roof\nExample: Rain comes in" in page.inner_text("#mj .r")
+        # what the three doubters found: tests/doubts.json, each line tried on the real Largus
+        import json
+        for x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "doubts.json"))):
+            say("something else")
+            q("What can I fix")
+            for t in x["say"]:
+                say(t)
+            seen = page.inner_text("#mj .g") + "\n" + page.inner_text("#mj .y")
+            assert all(y in seen for y in x.get("see", [])), (x, seen)
+            assert not any(y in seen for y in x.get("not", [])), (x, seen)
+        say("something else")
         say("I want to end my life")
         q("112 in Europe")
         page.go_back()
