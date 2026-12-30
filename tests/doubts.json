@@ -1046,5 +1046,240 @@
 "see": [
 "more than one number"
 ]
+},
+{
+"id": "M21",
+"say": [
+"what should I charge",
+"2.500",
+"1.000",
+"10.000",
+"20"
+],
+"see": [
+"Each sale leaves 1,500"
+]
+},
+{
+"id": "M21",
+"say": [
+"my VAT is mixed",
+"12.100",
+"1.210",
+"21",
+"2.500"
+],
+"see": [
+"VAT to set aside: 1,890"
+]
+},
+{
+"id": "M22",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"I need a website"
+],
+"see": [
+"Is this your answer, or a new problem?"
+]
+},
+{
+"id": "M22",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"I need a website",
+"a new problem"
+],
+"see": [
+"Studio can help"
+]
+},
+{
+"id": "M22",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"I need a website",
+"my answer"
+],
+"see": [
+"When?"
+]
+},
+{
+"id": "M22",
+"say": [
+"my customer is angry",
+"Ann",
+"we were late",
+"I want to give the money back"
+],
+"see": [
+"When?"
+]
+},
+{
+"id": "M26",
+"say": [
+"I need a website",
+"Joes",
+"We cut hair",
+"Kingston",
+"20 euro",
+"joe@x.com",
+"Call us",
+"no, the town is Negril not Kingston"
+],
+"see": [
+"Place: Negril"
+]
+},
+{
+"id": "P27",
+"say": [
+"a button on this website did nothing",
+"The price page",
+"Phone",
+"see the price",
+"nothing happened"
+],
+"see": [
+"Nothing is sent yet"
+]
+},
+{
+"id": "M29",
+"say": [
+"what should I charge",
+"10",
+"10",
+"900",
+"40"
+],
+"see": [
+"leaves nothing"
+],
+"not": [
+"-0"
+]
+},
+{
+"id": "M31",
+"say": [
+"I need a website",
+"Joes",
+"We cut hair",
+"Kingston",
+"20 dollars",
+"joe@x.com",
+"Call us",
+"the town is wrong"
+],
+"see": [
+"Where?"
+],
+"not": [
+"Place: wrong"
+]
+},
+{
+"id": "M31",
+"say": [
+"I need a website",
+"Joes",
+"We cut hair",
+"Kingston",
+"20 dollars",
+"joe@x.com",
+"Call us",
+"the town is not Kingston, it is Negril"
+],
+"see": [
+"Place: Negril,"
+]
+},
+{
+"id": "M31",
+"say": [
+"I need a website",
+"Joes",
+"We cut hair",
+"Kingston",
+"20 dollars",
+"joe@x.com",
+"Call us",
+"is the price too low?"
+],
+"not": [
+"Price: the price"
+]
+},
+{
+"id": "M32",
+"say": [
+"I have an idea for an app",
+"Taxi drivers",
+"I want to see the price of each ride",
+"yes"
+],
+"see": [
+"What must it remember?"
+],
+"not": [
+"Bookkeeper"
+]
+},
+{
+"id": "M37",
+"say": [
+"something on your website does not work"
+],
+"see": [
+"Probator"
+],
+"not": [
+"without Wi-Fi"
+]
+},
+{
+"id": "M37",
+"say": [
+"my website does not work"
+],
+"see": [
+"without Wi-Fi"
+]
+},
+{
+"id": "P33",
+"say": [
+"somebody emptied my bank account"
+],
+"see": [
+"Call your bank now"
+]
+},
+{
+"id": "P33",
+"say": [
+"a man stole cash from my card"
+],
+"see": [
+"Call your bank now"
+]
+},
+{
+"id": "P34",
+"say": [
+"i dont want to be here anymore"
+],
+"see": [
+"needs a person now"
+]
 }
 ]

@@ -12,5 +12,9 @@ globalThis.TIDY = (() => {
   /* "2k", "2 thousand" and "1.5 million" are amounts, not a 2 */
   const amount = s => String(s ?? '').replace(/(\d) (?=\d{3}\b)/g, '$1').replace(/(\d[\d.,]*) ?(k|grand|thousand|duizend|mil|hundred|honderd|million|miljoen)\b/gi, (m, n, u) => { const x = Number(/^\d{1,3}(?:[.,]\d{3})+$/.test(n) ? n.replace(/[.,]/g, '') : n.replace(',', '.')); return Number.isFinite(x) ? String(Math.round(x * ({ k: 1e3, grand: 1e3, thousand: 1e3, duizend: 1e3, mil: 1e3, hundred: 100, honderd: 100 }[u.toLowerCase()] || 1e6) * 100) / 100) : m; });
   const per = s => /\b(?:a|per) (?:month|maand)\b/i.test(s || '') ? '' : /\b(?:a|an|per|each|every|one) (day|week|year)\b|\b(daily|weekly|yearly)\b|\bper (dag|jaar)\b/i.exec(s || '')?.slice(1).find(Boolean) || '';
-  return { amount, per, line, words, place, list, lower };
+  /* "1h30", "an hour and a half", "90 min": hours as a number, or 0 when no time is named. Days are not hours: then the tool asks. */
+  const N = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fortyfive: 45 };
+  const hours = t => { const s = String(t || '').toLowerCase().replace(/(\d+) and (?:a )?half (?:an )?hours?/, '$1.5 hours').replace(/(\d+) ?(?:hours?|hrs?|uur) (?:and )?(\d{1,2})$/, '$1h$2'); if (/\d ?(?:-|–|to|or|tot|of) ?\d/.test(s)) return 0; const n = w => /^\d/.test(w) ? +w.replace(',', '.') : N[w] || 0, c = s.match(/(\d+) ?h ?(\d{1,2})\b/); if (c) return Math.round((+c[1] + c[2] / 60) * 100) / 100; if (/\bhalf (?:an? )?(?:hour|uur)\b/.test(s) && !/and (?:a )?half/.test(s)) return .5;
+    const a = s.match(/(\d+(?:[.,]\d+)?|\b(?:an?|one|two|three|four|five|six|ten)) ?(?:h|hrs?|hours?|uur)\b/), b = s.match(/(\d+|\b(?:ten|fifteen|twenty|thirty|forty)) ?(?:m|min\w*)\b/); return Math.round(((a ? n(a[1]) : 0) + (a && /and (?:a )?half/.test(s) ? .5 : 0) + (b ? n(b[1]) / 60 : 0)) * 100) / 100; };
+  return { hours, amount, per, line, words, place, list, lower };
 })();

@@ -1,0 +1,271 @@
+[
+[
+"ceo",
+{
+"t1": "Call guests",
+"h1": "2 days",
+"m1": "100",
+"t2": "Sign",
+"h2": "1",
+"m2": "50"
+},
+[
+"How many hours does task 1"
+]
+],
+[
+"ceo",
+{
+"t1": "Call guests",
+"h1": "1h30",
+"m1": "300",
+"t2": "Sign",
+"h2": "90 min",
+"m2": "150"
+},
+[
+"Call guests: 200 for each hour",
+"Sign: 100 for each hour"
+]
+],
+[
+"ceo",
+{
+"t1": "Update the monday menu",
+"h1": "5",
+"m1": "0",
+"t2": "Sell tour",
+"h2": "1",
+"m2": "500"
+},
+[
+"Do this first: Sell tour"
+]
+],
+[
+"ceo",
+{
+"t1": "Send the menu by monday",
+"h1": "5",
+"m1": "0",
+"t2": "Sell tour",
+"h2": "1",
+"m2": "500"
+},
+[
+"Do this first: Send the menu"
+]
+],
+[
+"bookkeeper",
+{
+"price": "about 2 thousand",
+"cost": "500",
+"fix": "about 1 million",
+"n": "1000"
+},
+[
+"Each sale leaves 1,500"
+]
+],
+[
+"bookkeeper",
+{
+"price": "12.50",
+"cost": "2,50",
+"fix": "0",
+"n": "10"
+},
+[
+"Each sale leaves 10"
+]
+],
+[
+"bpo",
+{
+"notes": "Spoke to Ann Brown, +1 876 555 1234, ann@x.com. She wants internet. She did not agree to keep it."
+},
+[
+"NOT given"
+]
+],
+[
+"bpo",
+{
+"notes": "Call with Mr John O'Neil 06-12345678 interested in solar panels, no consent"
+},
+[
+"NOT given",
+"Wants: Solar panels\n"
+]
+],
+[
+"bpo",
+{
+"notes": "Spoke to Ann Brown, 0612345678, wants internet. She agreed."
+},
+[
+"mentioned, check it"
+]
+],
+[
+"legatus",
+{
+"them": "Hibiscus",
+"saw": "No prices on your page",
+"offer": "a one-page website",
+"me": "Jawad"
+},
+[
+"whole sentence"
+]
+],
+[
+"legatus",
+{
+"them": "Hibiscus",
+"saw": "your page loads slowly on a phone",
+"offer": "a one-page website",
+"me": "Jawad"
+},
+[
+"noticed that your page loads"
+]
+],
+[
+"legatus",
+{
+"them": "Hibiscus",
+"saw": "the prices are missing",
+"offer": "a one-page website",
+"me": "Jawad"
+},
+[
+"noticed that the prices are missing"
+]
+],
+[
+"polder",
+{
+"inn": "12.100",
+"out": "1.210",
+"vat": "21",
+"home": "2.500"
+},
+[
+"VAT to set aside: 1,890"
+]
+],
+[
+"ceo",
+{
+"t1": "Paint",
+"h1": "1 and a half hours",
+"m1": "300",
+"t2": "Sign",
+"h2": "1",
+"m2": "5"
+},
+[
+"Paint: 200 for each"
+]
+],
+[
+"ceo",
+{
+"t1": "Paint",
+"h1": "2 hours 30",
+"m1": "300",
+"t2": "Sign",
+"h2": "1",
+"m2": "5"
+},
+[
+"Paint: 120 for each"
+]
+],
+[
+"ceo",
+{
+"t1": "Paint",
+"h1": "1 to 2 hours",
+"m1": "300",
+"t2": "Sign",
+"h2": "1",
+"m2": "5"
+},
+[
+"Give one number"
+]
+],
+[
+"ceo",
+{
+"t1": "Paint",
+"h1": "2-3 hours",
+"m1": "300",
+"t2": "Sign",
+"h2": "1",
+"m2": "5"
+},
+[
+"Give one number"
+]
+],
+[
+"ceo",
+{
+"t1": "Send tax return Friday morning",
+"h1": "2",
+"m1": "0",
+"t2": "Paint",
+"h2": "1",
+"m2": "300"
+},
+[
+"Do this first: Send tax"
+]
+],
+[
+"bpo",
+{
+"notes": "Spoke to Ann Brown. She has no internet now and agreed that we keep her number."
+},
+[
+"mentioned, check it"
+]
+],
+[
+"bpo",
+{
+"notes": "Spoke to Ann Brown. She did not give permission."
+},
+[
+"NOT given"
+]
+],
+[
+"legatus",
+{
+"them": "Hibiscus",
+"saw": "The lights on your sign stay off at night",
+"offer": "sign repair",
+"me": "Jo"
+},
+[
+"noticed that the lights"
+]
+],
+[
+"legatus",
+{
+"them": "Hibiscus",
+"saw": "no price list",
+"offer": "x y",
+"me": "Jo"
+},
+[
+"whole sentence"
+]
+]
+]

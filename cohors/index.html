@@ -204,7 +204,7 @@ nav a{color:var(--soft);text-decoration:none;font-weight:600;font-size:15px;min-
 </form>
 <div><h3 id="gnext"></h3><ul class="need" id="gneed"></ul>
 <pre class="gl" id="gletter"></pre><div class="row"><button type="button" id="gcopy">Copy letter</button></div>
-<p class="small">Send to <a href="mailto:melissabizrelief@miic.gov.jm">melissabizrelief@miic.gov.jm</a> or call (658) 207-6791. <a href="https://melissabizrelief.miic.gov.jm/faq/">Official rules</a></p></div>
+<p class="small">Send to <a id="gmail" href="mailto:melissabizrelief@miic.gov.jm">melissabizrelief@miic.gov.jm</a> or call (658) 207-6791. <a href="https://melissabizrelief.miic.gov.jm/faq/">Official rules</a></p></div>
 </div>
 <div id="glist"></div>
 </div></section>
@@ -392,8 +392,12 @@ FACTS
 ${DESK.map(d=>`[${d.id}] ${d.name}: ${d.text}`).join('\n')}`;
 /* Word match, used when Claude is not available. */
 const jobPick=q=>UNITS.find(u=>u.words.test(q)&&!/\bjamaica|grant\b/i.test(q))?.id||(/\b(teach|learn|lesson|book|books|library|bibliotheek|explain)\b/i.test(q)?'learn':/\b(report|broken|problem)\b/i.test(q)?'tell':/\b(write|draft|track)\b.*\b(request|records?)\b/i.test(q)?'records':'help');
-const deskPick=q=>{const w=new Set(q.toLowerCase().match(/[a-z-]{2,}/g)||[]),grant=['grant','melissa','fasst','tools'].some(x=>w.has(x));
-  const best=DESK.map(d=>({d,n:d.words.split(' ').filter(x=>w.has(x)).reduce((t,x)=>t+1/DESK.filter(o=>o.words.split(' ').includes(x)).length,0)+(grant&&d.words.startsWith('grant')?2:0)})).sort((a,b)=>b.n-a.n)[0];return best.n?best.d:null};
+/* First the subject, then the question. No subject: no answer, rather than a wrong one. */
+const deskPick=q=>{const s=q.toLowerCase(),w=new Set((s.match(/[a-z-]{3,}/g)||[]).filter(x=>!/^(how|who|what|where|when|can|the|for|not|records?|documents?|grants?|hurricane|melissa|information)$/.test(x)));
+  const G=/\b(grants?|melissa|fasst|hurricane|qualif\w+|eligib\w+)\b/.test(s),R=/\b(records?|documents?|access|information|requests?|refus\w+|den(?:y|ied)|appeals?|tribunal|review|cop(?:y|ies)|fees?|answer\w*|repl(?:y|ied)|blacked|transfer\w*)\b/.test(s);const E=/\b(money|paid|pay|payment|free|costs?|papers|trn|tcc|apply|application|deadline|late|ask)\b/.test(s);if(!G&&!R&&!E)return null;
+  const of=G||R?DESK.filter(d=>d.words.startsWith('grant')===G):DESK;if(G&&/\b(not|never|has ?n.?t|did ?n.?t|still|yet)\b.*\b(come|came|arriv\w+|receiv\w+|got|get|heard|paid)\b|\bwaiting\b/.test(s))return DESK.find(d=>d.id==='wait');
+  if(G&&/^(who|am i|are we)\b|\b(?:can|may|do) (?:i|we|my \w+) (?:get|qualify)\b/.test(s))return DESK.find(d=>d.id==='who');
+  const best=of.map(d=>({d,n:d.words.split(' ').filter(x=>w.has(x)).reduce((t,x)=>t+1/of.filter(o=>o.words.split(' ').includes(x)).length,0)})).sort((a,b)=>b.n-a.n)[0];return best.n?best.d:G?null:DESK.find(d=>d.id==='ask')};
 /* Interview bot. */
 const TFIELDS=[['title','Title'],['problem','Problem'],['who','Who is affected'],['place','Where'],['evidence','Evidence'],['want','What would fix it'],['next','Next step'],['bot','Bot that fits']];
 const ASK=[['problem','What problem should we fix? Tell me what happens.'],['who','Who does it hurt, and how many people?'],['place','Where does it happen? Name the parish, town or office.'],['evidence','How do you know? Give an example, a date or a number.'],['want','What would a good fix look like?'],['next','What is the first step, and who must take it?']];
@@ -530,6 +534,7 @@ const grid=()=>{const list=rows();return[[...COLS.map(c=>c[1]),'Documents reques
 $('tsv').addEventListener('click',async()=>{await copy(grid().map(r=>r.map(cell).join('\t')).join('\n'),$('ssaid'));if($('ssaid').textContent==='Copied.')$('ssaid').textContent='Copied. Now paste into your spreadsheet.'});
 $('f').addEventListener('input',preview);
 $('f').addEventListener('submit',e=>{e.preventDefault();if(mode==='wait'){$('said').textContent='Still connecting to the back end. Try again in a moment.';return}const v=val();if(!v.authority||!v.subject||!v.period){$('said').textContent='Fill in the authority, documents and period.';return}
+  const same=cases.find(c=>!c.events.length&&c.authority===v.authority&&c.subject===v.subject&&c.period===v.period);if(same){$('said').textContent=`This is already case ${same.id}.`;return}
   const id=nextId(),c={key:newKey(),id,authority:v.authority,subject:v.subject,period:v.period,events:[],facts:{}};cases=[...cases,c];store(c);all();$('said').textContent=`Saved as case ${id}.`});
 $('copy').addEventListener('click',()=>copy($('letter').textContent,$('said')));
 $('cases').addEventListener('change',e=>{if(e.target.dataset.do!=='kind')return;const c=cases.find(c=>c.id===+e.target.closest('.case').dataset.id);$('x'+c.id).innerHTML=extra(c,e.target.value)});
@@ -587,10 +592,10 @@ const gRead=()=>({name:$('gname').value.trim(),type:$('gtype').value,parish:$('g
 const gFill=g=>{for(const k of['name','type','parish','state','date','loss'])$('g'+k).value=g[k];gDocs(g.have);gShow()};
 const gBlank=()=>{gid=null;gFill({name:'',type:'fasst',parish:PARISH[0],state:'applied',date:'',have:[],loss:''})};
 function gShow(){
-  const g=gRead(),need=g.state==='paid'?[]:gNeed(g);
-  $('gnext').textContent=gNext(g,now()).act;
+  const g=gRead(),soon=g.date>now();if(soon)g.date='';$('gdate').max=now();const need=g.state==='paid'?[]:gNeed(g);
+  $('gnext').textContent=(soon?'The last contact is still to come. Check that date. ':'')+gNext(g,now()).act;
   $('gneed').innerHTML=need.map(n=>`<li>${n==='This parish is not covered.'?n:'Missing: '+n}</li>`).join('');
-  $('gletter').textContent=gLetter(g,val());$('gcount').textContent=g.loss.length.toLocaleString('en');
+  {const L=gLetter(g,val()),S=L.match(/^Subject: ?(.*)$/m);$('gletter').textContent=L;$('gmail').href='mailto:melissabizrelief@miic.gov.jm?subject='+encodeURIComponent(S?S[1]:'Hurricane Melissa business grant')+'&body='+encodeURIComponent(S?L.slice(L.indexOf(S[0])+S[0].length).trim():L)}$('gcount').textContent=g.loss.length.toLocaleString('en');
   $('gsave').textContent=gid?'Save changes':'Save';
 }
 function gList(){
@@ -651,7 +656,7 @@ function plain(end){
   if(mine.length&&left.length&&!end||mine.length&&left.length&&end===2)r[left[0][0]]=mine.at(-1).text;
   if(!r.title)r.title=r.problem.split(/\s+/).slice(0,8).join(' ');
   const next=ASK.find(([k])=>!r[k]);
-  if(end||!next){talk.done=true;return 'Thank you. Here is the write-up.'}
+  if(end||!next){talk.done=true;return 'Thank you. Here is the write-up. Nothing has been sent or reported yet. Copy it and send it to the office that must act.'}
   return next[1];
 }
 async function tReply(end){
@@ -682,6 +687,8 @@ async function tReply(end){
   busy=null;talk.turns.push({me:false,text});tShow();speak(text);await tStore(talk);
 }
 async function tSend(){const text=$('tin').value.trim();if(!text||busy||talk.done)return;
+  if(LARGUS_TRIAGE.DANGER.test(text)){$('tin').value='';talk.turns.push({me:false,text:LARGUS_TRIAGE.HELP});tShow();speak(LARGUS_TRIAGE.HELP);return}
+  if(!ask&&aim==='tell'&&/^(?:(?:no|wait|sorry)[, ]+)*(?:go )?(?:back|undo)(?:,? please)?[.! ]*$|^wait[.! ]*$/i.test(text)){const k=ASK.map(a=>a[0]).filter(k=>talk.record[k]).at(-1);$('tin').value='';if(k){talk.record[k]='';if(k==='problem')talk.record.title='';talk.turns.splice(-2)}talk.turns.push({me:false,text:'Back one step. '+ASK.find(a=>a[0]===(k||'problem'))[1]});tShow();return}
   if(/\b\d{3}[- ]?\d{3}[- ]?\d{3}\b/.test(text)&&heard!==text){heard=text;say('That may be an ID or phone number. Remove it, or press Send again.');return}
   if(ear?.active())await ear.stop().catch(()=>{});
   $('tin').value='';talk.turns.push({me:true,text});await tReply(false)}
@@ -757,6 +764,8 @@ $('desks').addEventListener('click',e=>{const d=DESK.find(d=>d.id===e.target.clo
 async function hAsk(){
   const q=$('hq').value.trim();if(!q||$('hsend').disabled)return;
   if(/\b\d{3}[- ]?\d{3}[- ]?\d{3}\b/.test(q)&&hwarn!==q){hwarn=q;hsay('That may be an ID or phone number. Remove it, or press Ask again.');return}
+  const X=LARGUS_TRIAGE;if(X.DANGER.test(q)){hrun++;hShow(null,X.HELP,'Get help now');return}
+  const F=X.read(q).first;if(F?.person&&F.k!=='down'&&!/\b(records?|documents?|information|statistics|how many|can i ask|report about)\b/i.test(q)){hrun++;hShow(null,F.t,'Do this first');return}
   const known=whoIs(q);if(known){hrun++;hShow(null,known,'Largus\' Cohors');return}
   const id=++hrun,simple=()=>{const k=jobPick(q);if(k!=='help'){go(k,q);return}const d=deskPick(q);d?hShow(d,d.text):hUnknown()};
   if(!ask){simple();return}

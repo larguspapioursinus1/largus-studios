@@ -30,7 +30,7 @@
   const E = (window.EXART = e => { const p = e.pal; return `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing for ${e.name}">` + R(0, 0, 1200, 800, p[0]) + ART[e.art](...p, e.n) + '</svg>'; });
   const root = document.getElementById('ex');
   if (root) {
-    const id = new URLSearchParams(location.search).get('e'), all = Object.values(window.EX).flat(), e = all.find(x => x.id === id && !x.href) || all.find(x => !x.href), p = e.pal, s = document.documentElement.style;
+    const id = new URLSearchParams(location.search).get('e'), all = Object.values(window.EX).flat(), e = all.find(x => x.id === id && !x.href) || all.find(x => x.img && !x.href), p = e.pal, s = document.documentElement.style;
     ['sky', 'g', 'm', 'a', 'l', 'd'].forEach((k, i) => s.setProperty('--' + k, p[i])); document.title = e.name + ', an invented example'; document.body.className = 'look' + e.look;
     const T = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }, add = (n, ...k) => { n.append(...k); return n; };
     const art = T('div', 'art'); if (e.img) { const i = T('img'); window.PICSET(i, e.img, 'max(100vw, 130vh)'); i.alt = e.alt; i.style.objectPosition = e.pos; art.append(i); } else art.innerHTML = E(e); const act = c => { const b = T('button', 'cta ' + (c || ''), e.act); b.type = 'button'; b.onclick = () => { const o = T('p', 'said', 'On your own site, this opens your phone, WhatsApp or email.'); o.setAttribute('role', 'status'); b.parentNode.querySelector('.said')?.remove(); b.after(o); }; return b; };
