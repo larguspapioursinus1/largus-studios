@@ -72,6 +72,23 @@ with sync_playwright() as p:
         say("the 22nd of August 2025")
         q("It is ready")
         assert "Friday 3 October 2025" in page.inner_text("#mj .r")
+        # a government decision: the button names no country, he asks which one first
+        page.click("#mj >> text=Something else")
+        page.click("#mj >> text=I disagree with a government decision")
+        q("Which country decided this?")
+        assert "Dutch" not in page.inner_text("#mj .g")
+        page.click("#mj >> text=Rwanda")
+        q("The date the decision was sent")
+        say("1 December 2026")
+        q("It is ready")
+        assert "Thursday 31 December 2026" in page.inner_text("#mj .r") and "3936" in page.inner_text("#mj .r")
+        say("The IRS sent me a decision and I want to appeal")
+        q("The date the decision was sent")
+        say("12/3/2025")
+        q("Which month is that?")
+        say("December 3 2025")
+        q("It is ready")
+        assert "UNITED STATES" in page.inner_text("#mj .r") and "Tuesday 3 March 2026" in page.inner_text("#mj .r")
         # a customer's wish goes to Scout, who does not ask twice, also when Jamaica is in the sentence
         for wish in ("I want to rent a bike in Kingston", "I want to rent a bike in Kingston, Jamaica"):
             page.click("#mj >> text=Something else")

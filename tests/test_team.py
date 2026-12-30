@@ -33,7 +33,7 @@ CASES = {
     "probator": ({"page": "Price", "did": "See the price", "saw": "Nothing"}, ["What happened: Nothing."]),
     "polder": ({"inn": "1210", "out": "121", "vat": "21", "home": "700"}, ["VAT to set aside: 189", "after costs and VAT: 900", "after the household: 200"]),
     "access": ({"got": "2025-01-03"}, ["Friday 31 January 2025", "Friday 14 February 2025"]),
-    "consulent": ({"sent": "2025-08-22"}, ["until Friday 3 October 2025", "may be too late"]),
+    "consulent": ({"land": "Jamaica", "sent": "2025-11-30"}, ["JAMAICA", "Tuesday 30 December 2025", "Saturday 28 February 2026", "Public Defender"]),
     "bookkeeper": ({"price": "45", "cost": "15,50", "fix": "900", "n": "40"}, ["Each sale leaves 29.50.", "break even at 31 sales", "is 38.", "Quiet month, 24 sales: you are short 192", "Normal month, 40 sales: 280 stays"]),
 }
 
