@@ -78,6 +78,7 @@
   const leave = () => { if (hi.open) hi.close(); };
   $('yes').onclick = () => { on = true; leave(); tell('yes'); };
   $('fix').onclick = () => { leave(); butler(); };
+  $('rec').onclick = () => { leave(); setTimeout(() => view(window.EX.house[0])); };
   $('no').onclick = leave; hi.onclose = () => { w1.stop(); document.body.classList.remove('door'); if (!on) { rest('Talk with Largus', 'I am here whenever you need me'); $('go').focus({ preventScroll: true }); } };
   const FIX = /[?&]fix\b/.test(location.search); if (!location.hash && !FIX) { document.body.classList.add('door'); hi.showModal(); w1.start(); now = 'hello'; A.src = 'voice/hello.mp3'; A.play().catch(() => { }); }
 
