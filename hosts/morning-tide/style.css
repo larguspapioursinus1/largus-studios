@@ -44,3 +44,7 @@ footer{background:var(--deep);color:#dfe9ea;padding:20px 0 44px;font-size:17px}.
 @media(max-width:620px){.rooms{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 @media print{header,.cta,footer,.made{display:none}}
+/* a tall video: full width on a phone, beside the title on a wide screen */
+.vid video{display:block;width:100%;height:min(82vh,170vw);object-fit:cover;object-position:50% 40%}.vid .pt{pointer-events:none;background:linear-gradient(#04191d00 45%,#04191de6)}.vid .pt a{pointer-events:auto}#hp{position:absolute;right:14px;top:14px;z-index:2;min-height:44px;padding:0 16px;border:1px solid #ffffff99;border-radius:2px;background:#04191db3;color:#fff;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+@media(min-width:761px){.vid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vid video{grid-column:2;height:clamp(560px,82vh,820px);object-position:50% 45%}.vid .pt{position:static;grid-column:1;grid-row:1;background:none;align-items:center}.vid .pt .in{padding-top:40px;padding-bottom:40px}}
+@media(min-width:1280px){.vid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.vid .pt .in{width:auto;margin:0 0 0 auto;max-width:700px}}

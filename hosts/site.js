@@ -161,7 +161,7 @@
   triple(document); Q.start(); if (Q.watch) $('qab').hidden = false;
   let cur = null;
   function frame(url, name) {
-    const f = ce('iframe', { title: name, src: url.split('#')[0] }); f.onload = () => { const d = f.contentDocument; if (!d) return; triple(d); const mine = d.getElementById('mine'); if (mine) mine.onclick = () => $('vwm').click(); if (url.includes('#')) d.getElementById(url.split('#')[1])?.scrollIntoView({ behavior: 'instant' }); d.addEventListener('keydown', e => { if (e.key === 'Escape') { if (map.open) map.close(); else vw.close(); } });
+    const f = ce('iframe', { title: name, src: url.split('#')[0] }); f.onload = () => { const d = f.contentDocument; if (!d) return; triple(d); const own = d.title.split(' | ')[0].trim(); if (own && name !== cur?.name) $('vwn').textContent = own.slice(0, 60); const mine = d.getElementById('mine'); if (mine) mine.onclick = () => $('vwm').click(); if (url.includes('#')) d.getElementById(url.split('#')[1])?.scrollIntoView({ behavior: 'instant' }); d.addEventListener('keydown', e => { if (e.key === 'Escape') { if (map.open) map.close(); else vw.close(); } });
       d.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.getAttribute('href'); if (h.startsWith('#')) { e.preventDefault(); d.getElementById(h.slice(1))?.scrollIntoView(); } else if (/^\.\//.test(h)) { e.preventDefault(); vw.close(); } else if (/\.html/.test(h)) { e.preventDefault(); frame(h, a.textContent); } }); };
     $('vwf').replaceChildren(f); $('vwn').textContent = name;
   }
