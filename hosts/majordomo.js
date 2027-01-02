@@ -29,6 +29,7 @@ globalThis.LargusMajordomo = () => {
   async function speak(t) { /* true when he finished and nobody came between */
     hush(); const me = turn; if (!loud || !d.open || !(tts || SY)) return true; talking = true; state('Speaking');
     if (tts) try { await tts.speak(t.slice(0, 1900), { voice: 'rounded' }); } catch (e) { if (e?.code === 'not_granted') tts = null; }
+    else if (globalThis.LargusVoice) await LargusVoice.say(t);
     else await new Promise(ok => { const u = new SpeechSynthesisUtterance(t), v = SY.getVoices().filter(x => /^en/i.test(x.lang)); u.voice = v.find(x => /Daniel|UK English Male|George|Ryan|Arthur/i.test(x.name)) || v.find(x => /GB/i.test(x.lang)) || v[0] || null; u.lang = u.voice?.lang || 'en-GB'; u.onend = u.onerror = ok; SY.speak(u); setTimeout(ok, 2500 + t.length * 95); });
     if (me !== turn) return false; talking = false; return true;
   }

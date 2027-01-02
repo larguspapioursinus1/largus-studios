@@ -1,6 +1,6 @@
 /* Largus International. No libraries, no cookies, nothing stored. */
 {
-  const $ = i => document.getElementById(i), W = window.WORDS, ce = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+  const $ = i => document.getElementById(i), V = window.LargusVoice, W = new Proxy({}, { get: (_, k) => V.text(k) }), ce = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
   const TR = { house: ['Houses and villas', 1, 'The view from the pool, my cook, hardly anyone on the beach before nine'], guest: ['Guesthouses', 1, 'Breakfast on the veranda, ten minutes from the beach, I pick people up'], cars: ['Car rental', 0, 'Three small cars and a seven-seater, I bring them to the airport'], food: ['Restaurants and cafés', 0, 'Jerk chicken from the drum, my mother’s soup on Saturday, open late'], shop: ['Shops', 0, 'Handmade leather bags, repaired for free'], hair: ['Barbers and salons', 0, 'Fades, beards and curls, by appointment'], tours: ['Tours', 0, 'A river walk with lunch, groups of six at most'], funeral: ['Funeral homes', 0, 'We come day or night, and explain every cost first'], other: ['Something else', 0, 'I repair phones while you wait'] };
   /* someone who introduced this visitor, from a link like ?from=AF-ABC234; it only goes along in the visitor's own email */
   const FROM = (new URLSearchParams(location.search).get('from') || '').match(/^AF-[2-9A-HJ-NP-Z]{6}$/)?.[0] || '';
@@ -8,7 +8,7 @@
 
   /* ---- his voice: one player for the talk and the questions ---- */
   const A = new Audio(); A.preload = 'none'; let after = null, token = 0, now = '';
-  const say = (k, done) => { const me = ++token; after = () => { if (me === token) done?.(); }; now = k; A.src = 'voice/' + k + '.mp3'; return A.play().catch(e => { if (me === token && e.name !== 'AbortError') { after = null; if (on) wait('The sound did not start. You can read along.'), Q.rec('error', 'his voice did not start'); } }); };
+  const say = (k, done) => { const me = ++token; after = () => { if (me === token) done?.(); }; now = k; A.src = V.url(k); return A.play().catch(e => { if (me === token && e.name !== 'AbortError') { after = null; if (on) wait('The sound did not start. You can read along.'), Q.rec('error', 'his voice did not start'); } }); };
   const hush = () => { token++; after = null; A.pause(); }; A.onended = () => after?.();
 
   /* ---- the talk. He says one thing, asks, and waits as long as it takes. He never goes on by himself. ---- */
@@ -36,7 +36,7 @@
   function speak(k = node) { clearTimeout(slow); if (!voice) { hush(); wait(); return; } $('again').hidden = false; $('again').textContent = 'Pause'; state('Speaking'); say(k, () => wait()); }
   function tell(k, how) {
     window.PROBATOR?.close(); stopEar(); if (!how && node && node !== k) trail.push(node); on = true; node = k; seen.add(k); if (how !== 'back') Q.rec('talk', 'Largus said: ' + W[k].slice(0, 44) + '…'); heard = voice; document.body.classList.add('tour'); $('idle').hidden = true; $('talk').hidden = false; $('barw').hidden = false; w2.start();
-    $('cap').replaceChildren(...speech(k === 'example' ? 'Here is a complete example for a business like yours. We made it up. “Back to Largus” brings you back, and three taps show you the map. The places beside it are vacant. One could be yours, with your own website, and a place in our community.' : W[k])); $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
+    $('cap').replaceChildren(...speech(W[k === 'example' ? 'example-cap' : k])); $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
     if (PLACE[k]) $(PLACE[k]).scrollIntoView(); else if (k === 'yes' || k.startsWith('see-')) scrollTo({ top: 0 });
     if (how === 'back') { speak('back'); if (!voice) state('Welcome back'); } else speak();
   }
@@ -73,14 +73,17 @@
   new ResizeObserver(() => { document.body.style.paddingBottom = $('bar').offsetHeight + 'px'; }).observe($('bar'));
 
   /* ---- the welcome. Browsers keep a page silent until the first tap, so he asks in writing too ---- */
-  const hi = $('hi'), level = () => +(window.LEVELS[now]?.[A.currentTime * 20 | 0] || 0) / 9, live = () => !A.paused && !A.ended;
+  const hi = $('hi'), level = () => V.level(now, A.currentTime), live = () => !A.paused && !A.ended;
   const w1 = LargusWave($('hiw'), level, live), w2 = LargusWave($('barw'), level, live), w3 = LargusWave($('askw'), level, live);
   const leave = () => { if (hi.open) hi.close(); };
+  /* he greets in the chosen style, and a choice at the door is also the first tap, so he can be heard at once */
+  const HI = { butler: ['Good day.', 'We make websites for small businesses, and a good many useful things besides.', 'May I show you around?'], easy: ['Hi there.', 'We make websites for small businesses, and quite a few other useful things.', 'Can I show you around?'], street: ['Yeah, good day.', 'We build websites for small businesses, and a whole lot more.', 'So, can I show you around?'] };
+  const greet = () => { const [a, b, c] = HI[V.style]; $('hia').textContent = a; $('hib').textContent = b; $('hic').textContent = c; now = 'hello'; A.src = V.url('hello'); A.play().catch(() => { }); };
+  $('histyle').append(V.picker(greet)); $('talkstyle').append(V.picker(() => { $('see').textContent = W['see-' + trade]; if (on && node) tell(node, 'step'); }));
   $('yes').onclick = () => { on = true; leave(); tell('yes'); };
   $('fix').onclick = () => { leave(); butler(); };
-  $('rec').onclick = () => { leave(); setTimeout(() => view(window.EX.house[0])); };
   $('no').onclick = leave; hi.onclose = () => { w1.stop(); document.body.classList.remove('door'); if (!on) { rest('Talk with Largus', 'I am here whenever you need me'); $('go').focus({ preventScroll: true }); } };
-  const FIX = /[?&]fix\b/.test(location.search); if (!location.hash && !FIX) { document.body.classList.add('door'); hi.showModal(); w1.start(); now = 'hello'; A.src = 'voice/hello.mp3'; A.play().catch(() => { }); }
+  const FIX = /[?&]fix\b/.test(location.search), MINE = /[?&]mine\b/.test(location.search); if (!location.hash && !FIX && !MINE) { document.body.classList.add('door'); hi.showModal(); w1.start(); greet(); }
 
   /* ---- what is your business ---- */
   $('pick').append(...Object.entries(TR).map(([k, t]) => { const b = ce('button', { type: 'button', textContent: t[0] }); b.dataset.k = k; b.onclick = () => { trade = k; scene(); b.scrollIntoView({ inline: 'center', block: 'nearest' }); }; return b; }));
@@ -102,6 +105,7 @@
   /* majordomo mode: he listens, asks and works. Loaded only when somebody asks for it. */
   let MJ = null; const load = f => new Promise((ok, no) => { const s = ce('script', { src: f }); s.onload = ok; s.onerror = no; document.head.append(s); });
   const butler = async first => { try { if (!MJ) { for (const f of ['tidy.js', 'jamaica-directory.js', 'team-data.js', 'team-tools.js', 'triage.js', 'majordomo.js']) await load(f); MJ = LargusMajordomo(); layer(MJ.dialog, () => { if (on && node) state('Your turn'); }); } } catch { state('I could not open that. Check your connection and try again.'); return; } Q.rec('talk', 'majordomo mode'); over(MJ.dialog); MJ.start(first); };
+  if (MINE) setTimeout(() => { rest('Talk with Largus', 'I am here whenever you need me'); open(false); });
   if (FIX) setTimeout(() => { rest('Talk with Largus', 'I am here whenever you need me'); butler(); });
   /* close everything, then do the next thing */
   const clear = f => { const n = stack.length; if (hi.open) { on = true; leave(); } if (!n) { f(); return; } for (const d of stack.splice(0).reverse()) { quiet.add(d); d.close(); } $('vwf').replaceChildren(); w3.stop(); hush(); pending = f; history.go(-n); };
