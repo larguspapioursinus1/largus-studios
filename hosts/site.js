@@ -21,10 +21,11 @@
   const more = () => [...Object.keys(TOP).filter(k => k !== node).map(k => [(seen.has(k) ? '✓ ' : '') + TOP[k][0], () => tell(k), k === next() ? 'sug' : 0]), ['A question', () => tell('ask')], ['Fix a problem', () => butler()], ['Make mine, free', () => open(true), 1], ...(trail.length ? [['One step back', () => { const k = trail.pop(); Q.rec('step', 'went one step back'); tell(k, 'step'); }]] : [])];
   const online = (k, t) => { v.online = t; tell(k); };
   function replies(k) {
+    if (k === 'hello') return [['Make my CV', 'jack.html#cv', 1], ['My rights in Jamaica', 'jack.html#law'], ['Write a letter', 'jack.html#letter'], ['A website for my business', () => tell('yes')], ['Fix a problem', () => butler()], ['All products', 'products.html']];
     if (k === 'yes') return Object.entries(TR).map(([a, t]) => [t[0], () => choose(a)]);
     if (k.startsWith('see-')) return [['I have a website', () => online('r-site', 'a website')], ['Social media only', () => online('r-social', 'social media')], ['Nothing yet', () => online('r-none', 'nothing yet')]];
     if (k === 'ask') return [...QA.filter(q => q[0] !== 'a-airbnb' || stay()).map(q => [q[1], () => tell(q[0])]), ['No questions', () => tell('start')]];
-    const m = more(); if (k === 'example') m.unshift(...window.EX[trade].filter(e => e.img).map(e => [e.name, () => view(e), 1]), ['Vacant position', () => vacant(trade), 1]); if (k === 'a-barter') m.unshift(['Open LargusBarterBot', () => view(BB), 1]); if (k === 'a-community') m.unshift(['Open Community', () => view({ href: 'community.html', name: 'Community' }), 1]); if (k === 'a-unknown') m.unshift(['Email my question', 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked), 1]); return m;
+    const m = more(); if (k === 'example') m.unshift(...window.EX[trade].filter(e => e.img).map(e => [e.name, () => view(e), 1]), ['Vacant position', () => vacant(trade), 1]); if (k === 'a-barter') m.unshift(['Open LargusBarterBot', () => view(BB), 1]); if (k === 'a-community') m.unshift(['Open Community', () => view({ href: 'community.html', name: 'Community' }), 1]); if (k === 'a-jack') return [['Jack can try', 'jack.html#ask=' + encodeURIComponent(asked), 1], ['Ask something else', () => tell('hello')], ['Email my question', 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked)]]; return m;
   }
   let asked = '';
   const chip = ([t, f, strong]) => { const c = strong === 'sug' ? 'sug' : strong ? 'main' : ''; if (typeof f === 'string') return ce('a', { textContent: t, href: f, className: c, }); const b = ce('button', { type: 'button', textContent: t, className: c }); b.onclick = f; return b; };
@@ -36,8 +37,8 @@
   function speak(k = node) { clearTimeout(slow); if (!voice) { hush(); wait(); return; } $('again').hidden = false; $('again').textContent = 'Pause'; state('Speaking'); say(k, () => wait()); }
   function tell(k, how) {
     window.PROBATOR?.close(); stopEar(); if (!how && node && node !== k) trail.push(node); on = true; node = k; seen.add(k); if (how !== 'back') Q.rec('talk', 'Largus said: ' + W[k].slice(0, 44) + '…'); heard = voice; document.body.classList.add('tour'); $('idle').hidden = true; $('talk').hidden = false; $('barw').hidden = false; w2.start();
-    $('cap').replaceChildren(...speech(W[k === 'example' ? 'example-cap' : k])); $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' ? 'Or tell me in your own words' : 'Or ask me anything';
-    if (PLACE[k]) $(PLACE[k]).scrollIntoView(); else if (k === 'yes' || k.startsWith('see-')) scrollTo({ top: 0 });
+    $('cap').replaceChildren(...speech(W[k === 'example' ? 'example-cap' : k])); $('rep').replaceChildren(...replies(k).map(chip)); $('talk').scrollTop = 0; $('own').value = ''; $('own').placeholder = k === 'yes' || k === 'hello' ? 'Or tell me in your own words' : 'Or ask me anything';
+    if (PLACE[k]) $(PLACE[k]).scrollIntoView(); else if (k === 'yes' || k.startsWith('see-')) $('web').scrollIntoView();
     if (how === 'back') { speak('back'); if (!voice) state('Welcome back'); } else speak();
   }
   function rest(lab, cap) { stopEar(); clearTimeout(slow); hush(); on = false; document.body.classList.remove('tour'); $('talk').hidden = true; $('idle').hidden = false; w2.stop(); $('barw').hidden = true; $('lab').textContent = lab; $('cap0').textContent = cap; }
@@ -47,12 +48,14 @@
     asked = t.trim(); const s = asked.toLowerCase(); if (!s) return; const w = window.PROBATOR?.want(s); if (w) { $('own').value = ''; state(w); return; }
     if (/^(go |one step |step )?back$|return/.test(s) && trail.length) return tell(trail.pop(), 'step');
     const one = window.EX[trade].find(e => e.img && s.includes(e.name.toLowerCase().replace(/^the /, ''))); if (one) return view(one);
+    if (/\b(cv|resume|résumé)\b|need a job|find (a )?(job|work)/.test(s)) { location.href = 'jack.html#cv'; return; } if (/cover letter/.test(s)) { location.href = 'jack.html#letter'; return; } if (/\b(law|rights?|legal|landlord|evict\w*|fired|police)\b/.test(s)) { location.href = 'jack.html#law'; return; }
     if (/majordomo|\bfix\b|\bsolve\b|(have|got) a problem|help me with/.test(s)) return butler(asked);
-    if (node === 'yes') { const k = KIND.find(x => x[1].test(s)); if (k) return choose(k[0]); }
+    if (node === 'yes' || node === 'hello' && /website|web page|my business/.test(s)) { const k = KIND.find(x => x[1].test(s)); if (k) return choose(k[0]); if (node === 'hello') return tell('yes'); }
+    if (node === 'hello') { const t = [[/complain|angry customer/, 'team.html#service'], [/grant|hurricane/, 'team.html#grants'], [/\brent a|\bbike|\btaxi|directory/, 'jamaica.html'], [/swap|barter/, 'barter/']].find(x => x[0].test(s)); if (t) { location.href = t[1]; return; } }
     if (node.startsWith('see-')) { if (/nothing|none|^no\b|not yet/.test(s)) return online('r-none', 'nothing yet'); if (/instagram|facebook|social|tiktok|whatsapp/.test(s)) return online('r-social', 'social media'); if (/^yes|website|site/.test(s)) return online('r-site', 'a website'); }
     const q = QA.find(x => x[2].test(s)); if (q) return tell(q[0]); const p = Object.keys(TOP).find(k => TOP[k][1].test(s)); if (p) return tell(p);
     if (/make mine|ready|^yes/.test(s)) return open(true); if (/^no\b|bye|thank/.test(s)) return tell('start');
-    if (node === 'yes') return choose('other'); Q.rec('unknown', asked.slice(0, 120)); tell('a-unknown');
+    if (node === 'yes') return choose('other'); Q.rec('unknown', asked.slice(0, 120)); tell('a-jack');
   }
   /* ---- his ear: the browser's own speech recognition, only after a tap ---- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let ear = null;
@@ -69,21 +72,19 @@
   $('again').onclick = () => { if ($('again').textContent === 'Pause') { A.pause(); clearTimeout(slow); $('again').textContent = 'Go on'; state('Paused'); } else if ($('again').textContent === 'Go on') { $('again').textContent = 'Pause'; state('Speaking'); A.play().catch(() => wait()); } else { stopEar(); speak(); } };
   $('vo').onclick = () => { voice = heard = !voice; $('vo').textContent = voice ? 'Voice: on' : 'Voice: off'; $('vo').setAttribute('aria-pressed', voice); speak(); };
   $('end').onclick = () => { rest('Go on with Largus', 'Tap three times for the map'); $('go').focus({ preventScroll: true }); };
-  $('go').onclick = () => tell(node || 'yes', 'step');
-  new ResizeObserver(() => { document.body.style.paddingBottom = $('bar').offsetHeight + 'px'; }).observe($('bar'));
+  $('go').onclick = () => tell(node || 'hello', 'step');
+  /* he moves: centre of the first screen, the side when you look around, the back while you scroll on or type somewhere else */
+  let lastY = 0, calm = 0; const stand = w => { $('go').className = w; }, where = () => { if (on) return; const y = scrollY, typing = document.activeElement?.matches?.('input,textarea,select'); clearTimeout(calm); stand(typing ? 'back' : y < innerHeight * .3 ? '' : y > lastY + 2 ? 'back' : 'side'); lastY = y; calm = setTimeout(() => { if (!on && scrollY >= innerHeight * .3 && !document.activeElement?.matches?.('input,textarea,select')) stand('side'); }, 700); };
+  addEventListener('scroll', where, { passive: true }); addEventListener('focusin', where); addEventListener('focusout', () => setTimeout(where)); setTimeout(where);
+  new ResizeObserver(() => { document.body.style.paddingBottom = on && innerWidth < 900 ? $('bar').offsetHeight + 'px' : ''; }).observe($('bar'));
+  $('need').onsubmit = e => { e.preventDefault(); const t = $('needt').value.trim(); if (!t) { $('needt').focus(); return; } $('needt').value = ''; if (!on) { on = true; node = 'hello'; } understand(t); };
 
-  /* ---- the welcome. Browsers keep a page silent until the first tap, so he asks in writing too ---- */
-  const hi = $('hi'), level = () => V.level(now, A.currentTime), live = () => !A.paused && !A.ended;
-  const w1 = LargusWave($('hiw'), level, live), w2 = LargusWave($('barw'), level, live), w3 = LargusWave($('askw'), level, live);
-  const leave = () => { if (hi.open) hi.close(); };
-  /* he greets in the chosen style, and a choice at the door is also the first tap, so he can be heard at once */
-  const HI = { butler: ['Good day.', 'We make websites for small businesses, and a good many useful things besides.', 'May I show you around?'], easy: ['Hi there.', 'We make websites for small businesses, and quite a few other useful things.', 'Can I show you around?'], street: ['Yeah, good day.', 'We build websites for small businesses, and a whole lot more.', 'So, can I show you around?'] };
-  const greet = () => { const [a, b, c] = HI[V.style]; $('hia').textContent = a; $('hib').textContent = b; $('hic').textContent = c; now = 'hello'; A.src = V.url('hello'); A.play().catch(() => { }); };
-  $('histyle').append(V.picker(greet)); $('talkstyle').append(V.picker(() => { $('see').textContent = W['see-' + trade]; if (on && node) tell(node, 'step'); }));
-  $('yes').onclick = () => { on = true; leave(); tell('yes'); };
-  $('fix').onclick = () => { leave(); butler(); };
-  $('no').onclick = leave; hi.onclose = () => { w1.stop(); document.body.classList.remove('door'); if (!on) { rest('Talk with Largus', 'I am here whenever you need me'); $('go').focus({ preventScroll: true }); } };
-  const FIX = /[?&]fix\b/.test(location.search), MINE = /[?&]mine\b/.test(location.search); if (!location.hash && !FIX && !MINE) { document.body.classList.add('door'); hi.showModal(); w1.start(); greet(); }
+  /* ---- he stands beside the page and greets when somebody taps him; nothing covers the page first ---- */
+  const level = () => V.level(now, A.currentTime), live = () => !A.paused && !A.ended;
+  const w2 = LargusWave($('barw'), level, live), w3 = LargusWave($('askw'), level, live);
+  $('talkstyle').append(V.picker(() => { $('see').textContent = W['see-' + trade]; if (on && node) tell(node, 'step'); }));
+  rest('Talk with Largus', 'Ask him, he helps you find it');
+  const FIX = /[?&]fix\b/.test(location.search), MINE = /[?&]mine\b/.test(location.search);
 
   /* ---- what is your business ---- */
   $('pick').append(...Object.entries(TR).map(([k, t]) => { const b = ce('button', { type: 'button', textContent: t[0] }); b.dataset.k = k; b.onclick = () => { trade = k; scene(); b.scrollIntoView({ inline: 'center', block: 'nearest' }); }; return b; }));
@@ -108,11 +109,11 @@
   if (MINE) setTimeout(() => { rest('Talk with Largus', 'I am here whenever you need me'); open(false); });
   if (FIX) setTimeout(() => { rest('Talk with Largus', 'I am here whenever you need me'); butler(); });
   /* close everything, then do the next thing */
-  const clear = f => { const n = stack.length; if (hi.open) { on = true; leave(); } if (!n) { f(); return; } for (const d of stack.splice(0).reverse()) { quiet.add(d); d.close(); } $('vwf').replaceChildren(); w3.stop(); hush(); pending = f; history.go(-n); };
+  const clear = f => { const n = stack.length; if (!n) { f(); return; } for (const d of stack.splice(0).reverse()) { quiet.add(d); d.close(); } $('vwf').replaceChildren(); w3.stop(); hush(); pending = f; history.go(-n); };
   const resume = () => { if (node) tell(node, 'back'); else rest('Talk with Largus', 'I am here whenever you need me'); };
 
   /* ---- three taps: he numbers them where they land, then opens the map ---- */
-  const ring = (x, y, n) => { const r = ce('div', { className: 'ring' }, ce('b', { textContent: n })); if (n === 2) r.append(ce('span', { textContent: 'Once more for the map' })); r.style.left = Math.max(104, Math.min(innerWidth - 104, x)) + 'px'; r.style.top = y + 'px'; (stack.at(-1) || (hi.open ? hi : document.body)).append(r); setTimeout(() => r.remove(), 1300); };
+  const ring = (x, y, n) => { const r = ce('div', { className: 'ring' }, ce('b', { textContent: n })); if (n === 2) r.append(ce('span', { textContent: 'Once more for the map' })); r.style.left = Math.max(104, Math.min(innerWidth - 104, x)) + 'px'; r.style.top = y + 'px'; (stack.at(-1) || document.body).append(r); setTimeout(() => r.remove(), 1300); };
   const triple = doc => { let tp = 0, n = 0, t = 0, x = 0, y = 0; doc.addEventListener('pointerup', e => { if (map.open || spot.open || qa.open || e.button || e.target.closest?.('input,textarea,select,button,a,summary,label')) { n = 0; return; } n = e.timeStamp - t < 800 && Math.hypot(e.clientX - x, e.clientY - y) < 70 ? n + 1 : 1; t = e.timeStamp; x = e.clientX; y = e.clientY; if (n > 1) ring(x, y, n); else { clearTimeout(tp); const q = e.target; tp = setTimeout(() => { Q.tap(q); window.PROBATOR?.tap(q, e.clientX, e.clientY); }, 900); } if (n > 1) clearTimeout(tp); if (n === 3) { n = 0; doc.getSelection()?.removeAllRanges(); Q.rec('lost', 'tapped three times'); setTimeout(openMap, 260); } }); };
 
   /* ---- the map: every checkpoint, where you are, what is done, what he suggests ---- */
@@ -129,9 +130,9 @@
   $('mapgo').onclick = () => map.close(); for (const b of document.querySelectorAll('[data-map]')) b.onclick = () => { Q.rec('map', 'opened with the button'); openMap(); };
 
   /* ---- markers on the page itself, one at a time ---- */
-  const MARKS = [['pick', 'Choose your business here. The story and the examples follow your choice.'], ['cards', 'Tap an example to open it. A vacant position is a place for your own website.'], ['price', 'This is what it costs. The first draft is free.'], ['go', 'This starts Largus. He asks, and waits for you.'], ['bm', 'Ready? This starts your free draft.']]; let mk = 0;
+  const MARKS = [['pick', 'Choose your business here. The story and the examples follow your choice.'], ['cards', 'Tap an example to open it. A vacant position is a place for your own website.'], ['price', 'This is what it costs. The first draft is free.'], ['go', 'This starts Largus. He asks, and waits for you.']]; let mk = 0;
   function mark() {
-    const [id, t] = MARKS[mk], e = id === 'price' ? $('price').querySelector('.big') : $(id); if (id === 'go' || id === 'bm') { } else if (id === 'pick') scrollTo({ top: 0, behavior: 'instant' }); else e.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const [id, t] = MARKS[mk], e = id === 'price' ? $('price').querySelector('.big') : $(id); if (id === 'go' || id === 'bm') { } else e.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (id === 'price' || id === 'cards') scrollBy({ top: -30, behavior: 'instant' });
     const r = e.getBoundingClientRect(), b = $('hole'), top = Math.max(6, r.top - 8), bot = Math.min(innerHeight - 6, r.bottom + 8, top + innerHeight * .55), l = Math.max(6, r.left - 8), rt = Math.min(innerWidth - 6, r.right + 8); Object.assign(b.style, { top: top + 'px', left: l + 'px', width: rt - l + 'px', height: bot - top + 'px' }); $('dot').textContent = mk + 1;
     $('mt').textContent = t; $('mn').textContent = mk + 1 + ' of ' + MARKS.length; $('mx').textContent = mk === MARKS.length - 1 ? 'Done' : 'Next'; const c = $('mc'); c.style.top = c.style.bottom = 'auto'; if (top > innerHeight / 2) c.style.bottom = innerHeight - top + 26 + 'px'; else c.style.top = Math.min(bot + 18, innerHeight - c.offsetHeight - 12) + 'px';
@@ -142,7 +143,7 @@
   /* ---- Largus Probator, the quality bot. He notes where people get stuck, only in this open page.
      Nothing leaves the page unless the visitor reads the report and sends it. ---- */
   const Q = (() => {
-    const log = [], t0 = Date.now(), watch = /[?&]qa\b/.test(location.search), at = () => hi.open ? 'the door' : spotName();
+    const log = [], t0 = Date.now(), watch = /[?&]qa\b/.test(location.search), at = () => spotName();
     const rec = (k, d, p) => { if (k !== 'help') window.PROBATOR?.on(k, d); log.push({ s: Math.round((Date.now() - t0) / 1000), k, d, at: p || at() }); if (log.length > 300) log.shift(); if (watch) { $('qab').hidden = false; $('qab').textContent = 'Probator: ' + log.length; } };
     const what = e => { const n = e.closest?.('svg,img') ? 'a picture' : (e.children.length > 2 ? '' : e.textContent || '').trim().slice(0, 32); return n ? (n === 'a picture' ? n : '“' + n + '”') : 'an empty spot'; };
     const count = k => Object.entries(log.filter(x => x.k === k).reduce((o, x) => { const q = k === 'dead' ? x.d + ' at ' + x.at : x.at; o[q] = (o[q] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]);
@@ -159,7 +160,7 @@
   $('qt').oninput = fill; $('qy').onclick = async () => { try { await navigator.clipboard.writeText(Q.report()); $('qy').textContent = 'Copied'; } catch { $('qy').textContent = 'Select the text by hand'; } setTimeout(() => { $('qy').textContent = 'Copy'; }, 2500); };
   const openQa = () => { if (qa.open) return; fill(); over(qa); }; $('mapqa').onclick = $('qab').onclick = openQa; $('qx').onclick = () => qa.close(); layer(qa, () => { if ([...$('qc').children].some(b => b.textContent === 'Too much at once' && b.getAttribute('aria-pressed') === 'true')) setTimeout(() => window.PROBATOR?.on('toomuch'), 200); });
   /* what Probator 2 may use to help. Without ?probator= he is not there. */
-  window.PROBATOR?.start({ rate: r => { if (r) A.defaultPlaybackRate = A.playbackRate = r; return A.playbackRate; }, voice: x => { if (typeof x === 'boolean' && x !== voice) $('vo').click(); return voice; }, rec: d => Q.rec('help', d), at: () => spotName(), top: () => stack.at(-1) || (hi.open ? hi : document.body), map: openMap, busy: () => hi.open || map.open || spot.open || qa.open || !!ear || live(), guided: () => on || stack.length > 0, ask: () => clear(() => tell('ask')), mail: () => { location.href = 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked); },
+  window.PROBATOR?.start({ rate: r => { if (r) A.defaultPlaybackRate = A.playbackRate = r; return A.playbackRate; }, voice: x => { if (typeof x === 'boolean' && x !== voice) $('vo').click(); return voice; }, rec: d => Q.rec('help', d), at: () => spotName(), top: () => stack.at(-1) || document.body, map: openMap, busy: () => map.open || spot.open || qa.open || !!ear || live(), guided: () => on || stack.length > 0, ask: () => clear(() => tell('ask')), mail: () => { location.href = 'mailto:larguspapioursinus1@gmail.com?subject=A%20question&body=' + encodeURIComponent(asked); },
     question: () => { if (stack.at(-1) !== ask) return null; const e = $('q').querySelector('input,textarea'); return { k: list()[i], field: e, full: !!e?.value.trim(), next: () => $('nx').click(), box: $('q') }; },
     talk: () => { if (!on || stack.length || !node) return null; const k = node === 'yes' ? '' : next(), name = k === 'mine' ? 'Make mine, free' : k ? TOP[k]?.[0] : ''; return name ? { at: node, name, box: $('rep'), go: () => k === 'mine' ? open(true) : tell(k), chip: () => [...$('rep').children].find(b => b.textContent.replace('✓ ', '') === name) } : null; } });
   triple(document); Q.start(); if (Q.watch) $('qab').hidden = false;
