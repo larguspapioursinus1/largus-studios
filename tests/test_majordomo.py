@@ -95,8 +95,9 @@ with sync_playwright() as p:
         say("My notes are a mess. Our website is down and customers can't book. A customer complained about the breakfast")
         q("First stop the damage")
         assert "I hear 3 problems" in page.inner_text("#mj .y") and "Priority 1 of 5, critical" in page.inner_text("#mj .k p") and "without Wi-Fi" in page.inner_text("#mj .t1") and "without Wi-Fi" in page.inner_text("#mj .e")
-        for a in ("The page stays white", "Since this morning", "Guests can book again"):
+        for a, next_q in (("The page stays white", "Since when"), ("Since this morning", "What should it be like"), ("Guests can book again", "It is written up")):
             say(a)
+            q(next_q)
         q("It is written up")
         mail = page.locator("#mj >> text=Email it to Jawad")
         page.evaluate("document.querySelector('#mj a.b').addEventListener('click', e => e.preventDefault())")

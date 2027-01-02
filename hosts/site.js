@@ -49,9 +49,10 @@
     if (/^(go |one step |step )?back$|return/.test(s) && trail.length) return tell(trail.pop(), 'step');
     const one = window.EX[trade].find(e => e.img && s.includes(e.name.toLowerCase().replace(/^the /, ''))); if (one) return view(one);
     if (/\b(cv|resume|résumé)\b|need a job|find (a )?(job|work)/.test(s)) { location.href = 'jack.html#cv'; return; } if (/cover letter/.test(s)) { location.href = 'jack.html#letter'; return; } if (/\b(law|rights?|legal|landlord|evict\w*|fired|police)\b/.test(s)) { location.href = 'jack.html#law'; return; }
+    if (/^(products?|bots?|tools)$|\b(show|see|all|your|open|browse|what)\b.*\b(products?|bots|tools)\b/.test(s)) { location.href = 'products.html'; return; }
     if (/majordomo|\bfix\b|\bsolve\b|(have|got) a problem|help me with/.test(s)) return butler(asked);
     if (node === 'yes' || node === 'hello' && /website|web page|my business/.test(s)) { const k = KIND.find(x => x[1].test(s)); if (k) return choose(k[0]); if (node === 'hello') return tell('yes'); }
-    if (node === 'hello') { const t = [[/complain|angry customer/, 'team.html#service'], [/grant|hurricane/, 'team.html#grants'], [/\brent a|\bbike|\btaxi|directory/, 'jamaica.html'], [/swap|barter/, 'barter/']].find(x => x[0].test(s)); if (t) { location.href = t[1]; return; } }
+    if (node === 'hello') { const t = [[/swap|barter/, 'barter/'], [/complain|angry customer/, 'team.html#service'], [/grant|hurricane/, 'team.html#grants'], [/\brent a|\bbike|\btaxi|directory/, 'jamaica.html']].find(x => x[0].test(s)); if (t) { location.href = t[1]; return; } if (/\bletter\b|\brecords?\b|\b(find|need|get|more|new) (\w+ )?(customers|clients)\b|\bappeal\b|turned (me )?down|\b(nht|nis|trn)\b/.test(s)) { location.href = 'jack.html#ask=' + encodeURIComponent(asked.slice(0, 300)); return; } }
     if (node.startsWith('see-')) { if (/nothing|none|^no\b|not yet/.test(s)) return online('r-none', 'nothing yet'); if (/instagram|facebook|social|tiktok|whatsapp/.test(s)) return online('r-social', 'social media'); if (/^yes|website|site/.test(s)) return online('r-site', 'a website'); }
     const q = QA.find(x => x[2].test(s)); if (q) return tell(q[0]); const p = Object.keys(TOP).find(k => TOP[k][1].test(s)); if (p) return tell(p);
     if (/make mine|ready|^yes/.test(s)) return open(true); if (/^no\b|bye|thank/.test(s)) return tell('start');

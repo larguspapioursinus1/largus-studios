@@ -1,5 +1,5 @@
 """Jack of all trades: a visitor makes a CV and a letter, downloads them, and asks about the law. Needs playwright, python-docx and pdftotext."""
-import functools, http.server, json, os, re, subprocess, sys, tempfile, threading
+import functools, http.server, json, os, re, subprocess, sys, tempfile, threading, urllib.parse
 from pathlib import Path
 import docx
 from playwright.sync_api import sync_playwright
@@ -19,7 +19,7 @@ url = f"http://127.0.0.1:{server.server_port}/"
 # a made-up person, only for this test
 YOU = {"name": "test person", "title": "line cook", "phone": "000 000 0000", "email": "test@example.com", "town": "ocho rios, jamaica", "about": "i cook for groups, and I stay calm", "skills": "cooking, food safety; driving", "langs": "English, Patois", "papers": "Food Handler’s Permit"}
 JOB = {"what": "cook", "where": "eBay Café & Grill", "from": "march 2021", "to": "now", "did": "made lunch for 60 people\n- ordered stock"}
-ASKS = {"I need a CV": "#name", "my boss fired me without notice": "2 weeks, if", "landlord want to put me out": "must state the reason", "the phone I bought is broken": "defective", "police arrest my son": "Legal Aid Council", "how do i register my business name": "14 days", "I need more customers": "team.html#legatus", "what is the capital of France": "Email my question", "someone is going to shoot me": "119"}
+ASKS = {"I need a CV": "#name", "my boss fired me without notice": "2 weeks, if", "landlord want to put me out": "must state the reason", "the phone I bought is broken": "defective", "police arrest my son": "Legal Aid Council", "how do i register my business name": "14 days", "I need more customers": "Write a first letter", "what is the capital of France": "Email my question", "someone is going to shoot me": "119"}
 
 with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"])
@@ -32,6 +32,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         fits = lambda: page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert fits() and page.input_value("#paper") == "Letter"
         if SHOTS: page.screenshot(path=str(SHOTS / f"jack-{width}-top.png"))
+        assert page.is_visible("#more") and not page.is_visible("#cv"); page.click('[data-go="cv"]'); assert page.is_visible("#cv") and not page.is_visible("#more")
         page.click('#cv [data-out="pdf"]'); assert "name first" in page.inner_text("#cv [data-msg]")
         for k, v in YOU.items(): page.fill("#" + k, v)
         for k, v in JOB.items(): page.fill(f"#jobs [data-f={k}]", v)
@@ -52,7 +53,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         # letters that the PDF does not have open the print window
         page.evaluate("window.print = () => { window.printed = 1; }"); page.fill("#name", "Дмитрий Test"); page.click('#cv [data-out="pdf"]'); page.wait_for_function("window.printed"); page.fill("#name", YOU["name"])
         # the letter
-        page.click('#letter [data-out="pdf"]'); assert "First tell" in page.inner_text("#letter [data-msg]")
+        page.click('[data-go="letter"]'); page.click('#letter [data-out="pdf"]'); assert "First tell" in page.inner_text("#letter [data-msg]")
         page.fill("#co", "Harbour Kitchen"); page.fill("#why", "I like your food"); page.fill("#start", "right away")
         let = page.inner_text("#lep")
         for want in ("Dear team of Harbour Kitchen,", "I would like to work at Harbour Kitchen as line cook.", "I like your food.", "I work as cook at eBay Café & Grill.", "I can start right away.", "Test Person"): assert want in let, (want, let)
@@ -60,7 +61,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         assert d.value.suggested_filename == "Test-Person-letter.docx"
         if SHOTS: page.screenshot(path=str(SHOTS / f"jack-{width}-full.png"), full_page=True)
         # nothing is kept, unless the box is ticked
-        assert page.evaluate("localStorage.length") == 0
+        assert page.evaluate("localStorage.length") == 0; page.click('[data-go="cv"]')
         page.check("#keep"); page.reload(); page.wait_for_selector("html.ready"); assert page.input_value("#name") == YOU["name"] and "eBay" in page.inner_text("#cvp")
         page.click("#addjob"); assert page.locator("#jobs .item").count() == 2
         page.click("#wipe"); page.click("#wipe"); assert page.evaluate("localStorage.length") == 0 and page.input_value("#name") == ""
@@ -71,6 +72,27 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
             else: assert want in page.inner_html("#answer") + page.inner_text("#say"), (ask, want, page.inner_text("#answer"))
             assert fits(), ask
         if SHOTS: page.fill("#need", "my boss fired me without notice"); page.click("#ask .btn"); page.screenshot(path=str(SHOTS / f"jack-{width}-law.png"))
+        # Largus hands somebody over with their own words, also odd ones
+        for ask, want in {"I need more customers": "Write a first letter", "fly me to the moon <b>now</b> 100%": "Ask for it"}.items():
+            page.goto("about:blank"); page.goto(url + "jack.html#ask=" + urllib.parse.quote(ask)); page.wait_for_selector("html.ready"); assert want in page.inner_text("#answer") and page.input_value("#need") == ask and "ask=" not in page.url, ask
+        page.goto("about:blank"); page.goto(url + "jack.html#ask=%E0%A4%A"); page.wait_for_selector("html.ready"); assert page.is_visible("#more")
+        # his voice: three ways, and he reads only when asked; the address #law opens the law
+        page.evaluate("window.heard = []; LargusVoice.say = t => { heard.push(t); return new Promise(r => setTimeout(r, 300)); }; 0")
+        page.fill("#need", "my boss fired me without notice"); page.click("#ask .btn"); assert page.evaluate("heard.length") == 0
+        read = page.locator("#answer button", has_text="Read it to me").first; read.click(); assert page.locator("#answer button", has_text="Stop").count() == 1 and "2 weeks" in page.evaluate("heard[0]")
+        page.locator("#answer button", has_text="Read it to me").first.wait_for(); page.click('.styles [data-style="street"]'); assert page.evaluate("LargusVoice.style") == "street" and page.evaluate("heard.length") == 2
+        page.evaluate("location.hash = 'law'"); page.wait_for_function("document.activeElement.id === 'lah'"); assert fits()
+        # the tools of the whole team work from here, with the same answer as on their own page
+        ids = page.evaluate("Object.keys(TOOLS)"); assert sorted(ids) == sorted(page.evaluate("JACK_TEAM.jobs.map(j => j[0])")), "every bot is plugged in"
+        for k in ids:
+            page.evaluate("k => { location.hash = k === 'letter' ? 'records' : k; }", k); page.wait_for_function("k => document.querySelector('#answer .job h2')?.textContent === TOOLS[k].t", arg=k)
+            page.click("#answer .job > .btn"); assert page.is_visible("#answer .job .bad") or page.is_visible("#answer .tout"), k; assert fits(), k
+        for ask, k in {"rent a bike in Negril": "scout", "what is my profit": "bookkeeper", "a customer complained": "service", "I want a tiktok video": "film", "check my website": "keeper", "how long may the ministry take for my records request": "deadline", "help me study for CXC": "bibliotheek"}.items(): assert page.evaluate("t => JACK_TEAM.find(t)[0]", ask) == k, ask
+        page.fill("#need", "rent a bike in Negril"); page.click("#ask .btn"); assert page.input_value('#answer [data-k="where"]') == "Negril"; page.click("#answer .job > .btn"); assert "rent" in page.inner_text("#answer .tout")
+        page.evaluate("location.hash = 'bookkeeper'"); page.wait_for_selector('#answer [data-k="price"]')
+        for k, v in {"price": "45", "cost": "15", "fix": "900", "n": "40"}.items(): page.fill(f'#answer [data-k="{k}"]', v)
+        page.click("#answer .job > .btn"); assert "300" in page.inner_text("#answer .tout")
+        if SHOTS: page.screenshot(path=str(SHOTS / f"jack-{width}-job.png"))
         # each law entry has all its parts, and its own question finds it
         bad = page.evaluate("JACK_LAW.list.filter(e => !(e.a && e.s && /^https:/.test(e.l[1]) && JACK_LAW.offices[e.o] && JACK_LAW.find(e.q).includes(e))).map(e => e.id)"); assert not bad, bad
         team = (ROOT / "team-data.js").read_text()
