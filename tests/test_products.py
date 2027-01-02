@@ -18,7 +18,7 @@ url = f"http://127.0.0.1:{server.server_port}/"
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
     for width in (1280, 360):
-        page = browser.new_page(viewport={"width": width, "height": 780})
+        page = browser.new_page(viewport={"width": width, "height": 780}, bypass_csp=True)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         fits = lambda: page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -30,7 +30,7 @@ with sync_playwright() as p:
                 assert page.request.get(h).status == 200, f"broken link: {h}"
                 target = h.split("team.html#")
                 if len(target) == 2:
-                    other = browser.new_page(viewport={"width": width, "height": 780})
+                    other = browser.new_page(viewport={"width": width, "height": 780}, bypass_csp=True)
                     other.goto(h)
                     assert other.inner_text("#h") != "The team", f"no such member: {h}"
                     other.close()

@@ -48,7 +48,9 @@ with sync_playwright() as p:
             page.press("#mj textarea", "Enter")
 
         page.goto(url + "hosts/")
-        page.click("#fix")
+        page.wait_for_timeout(900)
+        page.click("#go")
+        page.click("#rep >> text=Fix a problem")
         q("What can I fix for you?")
         assert "What can I fix for you?" in page.evaluate("said[0]")
         # by voice: one tap, then he listens again after every question
