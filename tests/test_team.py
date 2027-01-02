@@ -39,7 +39,7 @@ CASES = {
     "desk": ({"q": "how long can they take to answer my records request"}, ["No answer yet", "30 days from the day it receives"]),
     "interviewer": ({"what": "street light out", "place": "Test Street", "want": "repair it"}, ["Problem: Street light out.", "since when, who it hurts", "call 119"]),
     "bibliotheek": ({"notes": "Evaporation: water that turns into vapour\nA noun is a naming word"}, ["Water that turns into vapour. What is it?", "Evaporation"]),
-    "polder": ({"inn": "1210", "out": "121", "vat": "21", "home": "700"}, ["VAT to set aside: 189", "after costs and tax: 900", "after the household: 200"]),
+    "polder": ({"inn": "400000", "out": "150000", "vat": "0", "home": "100000"}, ["Left after costs: 250,000", "NIS, 6%: 15,000", "NHT, 3%: 7,500", "Education Tax, 2.25%: 5,287.50", "Income tax: 19,117.50", "Together: 46,905", "Left after the household: 103,095"]),
     "access": ({"got": "2025-01-03"}, ["Friday 31 January 2025", "Friday 14 February 2025"]),
     "consulent": ({"sent": "2025-08-22"}, ["until Friday 3 October 2025", "may be too late"]),
     "bookkeeper": ({"price": "45", "cost": "15,50", "fix": "900", "n": "40"}, ["Each sale leaves 29.50.", "break even at 31 sales", "is 38.", "Quiet month, 24 sales: you are short 192", "Normal month, 40 sales: 280 stays"]),
@@ -174,6 +174,17 @@ with sync_playwright() as p:
         assert "cannot read line 2" in jam("score", {}, {"list": "A, 2026-01-05\nB yesterday"})
         out = jam("bpo", {}, {"notes": "Spoke to Ann Brown, 876-555-0142, wants a website"})
         assert "Phone: 876-555-0142" in out, out
+        out = jam("polder", {"land": "Another country"}, {"inn": "1210", "out": "121", "vat": "21", "home": "700"})
+        assert "VAT to set aside: 189" in out and "after costs and GCT or VAT: 900" in out and "after the household: 200" in out and "NIS" not in out, out
+        out = jam("polder", {}, {"inn": "800000", "out": "0", "vat": "0", "home": "0"})  # above the NIS ceiling and in the 30% band
+        assert "NIS, 6%: 25,000" in out and "Income tax: 167,867.50" in out, out
+        out = jam("interviewer", {}, {"what": "burst water pipe", "place": "Test Street", "want": "repair it"})
+        assert "888-225-5692" in out and page.get_attribute("#tmail", "href").startswith("mailto:customercare@nwc.com.jm")
+        assert "right to repair, replacement or refund" in jam("service", {}, {"wrong": "the fan is broken", "will": "bring a new one", "when": "today", "me": "Ann"})
+        assert "right to repair" not in jam("service", {}, {"wrong": "the car was late", "will": "call you", "when": "today", "me": "Ann"})
+        out = jam("legatus", {}, {"them": "Test Shop", "saw": "there is no price on your page", "offer": "a page", "me": "Ann"})
+        assert "SHORT, FOR WHATSAPP" in out and "ONE%20REMINDER" not in page.get_attribute("#tmail", "href")
+        assert "form BRF 1" in jam("scout", {}, {"what": "jerk stall", "where": "Negril"}) and "form BRF 1" not in jam("scout", {}, {"what": "jerk stall", "where": "London, UK"})
         # the directory
         page.goto(url + "jamaica.html"); page.wait_for_selector("html.ready")
         total = page.evaluate("LARGUS_DIRECTORY.entries.length")

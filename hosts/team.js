@@ -24,7 +24,7 @@
   }
   $('fields').onchange = fit;
   /* his work leaves only by the visitor's own hand: WhatsApp or the mail app opens with the text in it, and he presses Send there */
-  const share = r => { const x = r.letter ? result.slice(result.indexOf(r.letter) + r.letter.length) : result, body = r.mail ? x.replace(/^To: .*\n(?:Subject: .*\n)?\n*/, '') : x, fits = encodeURIComponent(x).length < 6000; $('twa').hidden = $('tmail').hidden = !fits; $('twa').href = 'https://wa.me/?text=' + encodeURIComponent(x); $('tmail').href = `mailto:${r.mail?.to || ''}?subject=${encodeURIComponent(r.mail?.subject || C[cur].n + ': ' + TOOLS[cur].t)}&body=${encodeURIComponent(body)}`; $('topen').hidden = !/\[[^\]]+\]/.test(x); };
+  const share = r => { const x = !r.send ? result : r.send.endsWith('\n') ? result.slice(result.indexOf(r.send) + r.send.length) : r.send, body = r.mail ? x.replace(/^To: .*\n(?:Subject: .*\n)?\n*/, '') : x, fits = encodeURIComponent(x).length < 6000; $('twa').hidden = $('tmail').hidden = !fits; $('twa').href = 'https://wa.me/?text=' + encodeURIComponent(x); $('tmail').href = `mailto:${r.mail?.to || ''}?subject=${encodeURIComponent(r.mail?.subject || C[cur].n + ': ' + TOOLS[cur].t)}&body=${encodeURIComponent(body)}`; $('topen').hidden = !/\[[^\]]+\]/.test(x); };
   $('tf').onsubmit = e => {
     e.preventDefault(); const r = TOOLS[cur].make(val()), o = $('out'); $('res').hidden = false; $('tshare').hidden = !!r.miss;
     if (r.miss) { result = ''; o.replaceChildren(ce('span', { className: 'bad', textContent: r.miss[1] })); $('t-' + r.miss[0]).focus(); return; }
