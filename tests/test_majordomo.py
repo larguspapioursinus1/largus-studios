@@ -47,6 +47,15 @@ with sync_playwright() as p:
             page.fill("#mj textarea", t)
             page.press("#mj textarea", "Enter")
 
+        # what visitors in Jamaica ask, without naming the country
+        for wish, who, asks in (("I need help with my hurricane Melissa grant", "Grants", "Which grant?"), ("How do I get government land records", "Letter", "Which letter"), ("The NHT refused my application", "Interviewer", "What is the problem?"), ("I need more customers for my barber shop", "Legatus", "Name of your shop")):
+            page.goto(url + "hosts/")
+            page.wait_for_timeout(900)
+            page.click("#go")
+            page.click("#rep >> text=Fix a problem")
+            q("What can I fix for you?")
+            say(wish)
+            q(f"{who} can help you with this. {asks}")
         page.goto(url + "hosts/")
         page.wait_for_timeout(900)
         page.click("#go")

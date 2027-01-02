@@ -50,7 +50,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.getElementById('go').className === 'side'")
         page.focus("#needt")
         page.wait_for_function("document.getElementById('go').className !== ''") if page.evaluate("scrollY > innerHeight") else None
-        for words, goes in (("make my cv", "jack.html#cv"), ("my landlord wants me out", "jack.html#law"), ("a customer sent a complaint", "team.html#service")):
+        for words, goes in (("make my cv", "jack.html#cv"), ("my rights", "jack.html#law"), ("show me the products", "products.html"), ("i want government records", "jack.html#records"), ("a customer sent a complaint", "team.html#service")):
             page.goto(url)
             page.fill("#needt", words)
             page.click("#need button")
