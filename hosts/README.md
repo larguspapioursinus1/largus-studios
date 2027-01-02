@@ -7,6 +7,7 @@ One idea per screen: a picture, a name, a line, two buttons. The walk-through wi
 - `morning-tide.html`, `plan.html`: the example and its plan.
 - No keys, no cookies, no build. Render: Static Site, publish directory `hosts`.
 - `team.html`: the in-house team. `team-data.js` holds teams and job descriptions, `team-tools.js` one tool for each member (fixed rules, no AI), `team.js` the page. A choice is an address, such as `team.html#scout`. Test: `python3 tests/test_team.py`.
+- `jack.html`: Jack of all trades. `jack.js` is the page, `jack-cv.js` makes the PDF and Word files, `jack-law.js` holds the answers on Jamaican law, each with section, source and the day it was read. Fixed rules, no AI, no network. Test: `python3 tests/test_jack.py`.
 
 ## The standard for every page
 
