@@ -1,4 +1,4 @@
-/* Jack of all trades: the page. CV and letter from the visitor's own words, answers from jack-law.js, and the way to the rest of the team.
+/* Jack of all trades: the page. CV and letter from the visitor's own words, answers from jack-law.js, and the tools of the whole team through jack-team.js.
    Fixed rules, no AI, no network. Test: python3 tests/test_jack.py */
 {
   const $ = i => document.getElementById(i), ce = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, T = globalThis.TIDY, P = globalThis.JACK_PRESS, LAW = globalThis.JACK_LAW, KEY = 'jack-cv';
@@ -70,8 +70,12 @@
   $('lawg').append(...LAW.groups.flatMap(g => [ce('h3', { textContent: g }), ...LAW.list.filter(e => e.g === g).map(e => ce('details', {}, ce('summary', { textContent: e.q }), ce('div', {}, ...law(e))))]));
 
   /* ---- what does this person need? ---- */
-  const TEAM = [['legatus', 'Find customers', 'Legatus writes your first letter', /\b(customers?|clients?|more sales)\b/], ['bookkeeper', 'Know what I earn', 'Bookkeeper works out your profit', /\b(profit|earn(?:ing)?s?|break ?even|price (?:my|for))\b/], ['ceo', 'Know what to do first', 'CEO puts your tasks in order', /\b(first|priorit\w+|too much to do|plan my (?:day|week))\b/], ['studio', 'Plan a website', 'Studio plans your page', /\b(web ?site|web ?page|home ?page)\b/], ['film', 'Make a short video', 'The film crew makes a storyboard', /\b(videos?|tik ?tok|reels?|storyboard|youtube)\b/], ['service', 'Answer a complaint', 'Service writes a calm reply', /\b(complain\w*|angry customer|bad review)\b/], ['herald', 'Check a post or advert', 'Herald checks it before you send it', /\b(post|advert|flyer|caption)\b/], ['appmaker', 'Set out an app', 'App Maker puts your idea on paper', /\b(app|bot|agent)s?\b/], ['grants', 'Get my hurricane grant papers right', 'Grants checks your papers', /\b(grants?|hurricane|melissa)\b/], ['letter', 'Get records from the government', 'Letter writes the request', /\b(records?|access to information|government documents?)\b/]];
-  $('others').append(...TEAM.map(([k, t, d]) => ce('a', { href: 'team.html#' + k }, ce('b', { textContent: t }), ce('span', { textContent: d }))), ce('a', { href: 'jamaica.html' }, ce('b', { textContent: 'Find a place in Jamaica' }), ce('span', { textContent: 'Rentals, repairs and offices, with phone numbers' })));
+  const J = globalThis.JACK_TEAM;
+  /* #letter is the cover letter, so the letter for government records has its own address */
+  const ADDR = id => id === 'letter' ? 'records' : id;
+  const open = (id, pre) => { location.hash === '#' + ADDR(id) || history.replaceState(null, '', '#' + ADDR(id)); const f = J.form(id, pre, open); show('I can do that here. Answer what you know.', f); f.querySelector('input,textarea,select')?.focus({ preventScroll: true }); };
+  const pick = (id, pre) => { const b = ce('button', { type: 'button' }, ce('b', { textContent: J.name(id) }), ce('span', { textContent: TOOLS[id].p })); b.onclick = () => open(id, pre); return b; };
+  $('others').append(...J.jobs.filter(j => J.has(j[0]) && !['access', 'consulent', 'probator'].includes(j[0])).map(j => pick(j[0])), ce('a', { href: 'jamaica.html' }, ce('b', { textContent: 'See the Jamaica directory' }), ce('span', { textContent: 'Rentals, repairs and offices, with phone numbers' })));
   const go = (id, h) => { $(id).scrollIntoView(); $(h).focus({ preventScroll: true }); }, WHERE = { cv: ['cv', 'cvh'], letter: ['letter', 'leh'], law: ['law', 'lah'] }, say = t => { $('say').textContent = t; };
   for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => go(...WHERE[b.dataset.go]);
   const show = (t, ...k) => { const a = $('answer'); say(t); a.hidden = !k.length; a.replaceChildren(...k); if (k.length) { a.scrollIntoView({ block: 'start' }); a.focus({ preventScroll: true }); } };
@@ -81,12 +85,13 @@
     if (/\b(cover|motivation|application) letter\b|letter.*\b(job|employer)\b/.test(t)) { say('Good. Tell me why you want it, and I put it in order.'); go(...WHERE.letter); return; }
     if (/\b(cv|c\.v|resume|résumé|curriculum|(?:need|want|get|find|looking for|apply for|applying for) (?:a |an |me a )?(?:new )?(?:job|work))\b/.test(t)) { say('A CV, then. Start with your name.'); go('cv', 'name'); return; }
     const l = LAW.find(t); if (l.length) { show(l.length > 1 ? 'I found more than one answer.' : 'Here is what the law says.', ce('h2', { textContent: 'Jack’s answer' }), ...l.slice(0, 3).map(x => ce('div', { className: 'law-a' }, ce('h3', { textContent: x.q }), ...law(x)))); return; }
-    const m = TEAM.filter(x => x[3].test(t)).slice(0, 3); if (m.length) { show('Somebody on the team does that.', ce('h2', { textContent: 'This is who you need' }), ce('div', { className: 'cards' }, ...m.map(([k, a, d]) => ce('a', { href: 'team.html#' + k }, ce('b', { textContent: a }), ce('span', { textContent: d }))))); return; }
+    const raw = one($('need').value), m = J.find(t); if (m.length === 1) { open(m[0], J.first(m[0], raw)); return; }
+    if (m.length) { show('I can do this in more than one way. Which one?', ce('h2', { textContent: 'What do you need most?' }), ce('div', { className: 'cards' }, ...m.map(k => pick(k, J.first(k, raw))))); return; }
     show('I cannot do that one yet, and I will not pretend. These are the things I can do.', ce('h2', { textContent: 'Tell a person instead' }), ce('p', { textContent: 'Jawad reads what Jack cannot answer. Your question goes in an email that you send yourself.' }), ce('div', { className: 'two' }, ce('a', { className: 'btn', textContent: 'Email my question', href: 'mailto:larguspapioursinus1@gmail.com?subject=' + encodeURIComponent('Question for Jack') + '&body=' + encodeURIComponent(one($('need').value)) })));
   };
 
   /* his voice and his style come from voices.js, when the page has it */
   if (globalThis.LargusVoice?.picker) $('say').before(ce('div', { className: 'vo' }, ce('span', { textContent: 'His voice' }), LargusVoice.picker(() => LargusVoice.say('I am Jack. This is how I sound when I read an answer to you.'))));
   const old = store(s => JSON.parse(s.getItem(KEY) || 'null')); $('paper').value = /-(US|CA|JM|MX|PH)$/i.test(navigator.language) || /Jamaica|America/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'Letter' : 'A4';
-  kept = $('keep').checked = !!old; fill(old || {}); draw(); document.documentElement.classList.add('ready'); const h = WHERE[location.hash.slice(1)]; if (h) go(...h); addEventListener('hashchange', () => { const n = WHERE[location.hash.slice(1)]; if (n) go(...n); });
+  kept = $('keep').checked = !!old; fill(old || {}); draw(); document.documentElement.classList.add('ready'); const to = () => { const k = location.hash.slice(1); if (Object.hasOwn(WHERE, k)) go(...WHERE[k]); else if (k === 'records') open('letter'); else if (J.has(k)) open(k); }; to(); addEventListener('hashchange', to);
 }
