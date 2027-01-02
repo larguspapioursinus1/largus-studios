@@ -30,6 +30,8 @@ with sync_playwright() as p:
     for tool, v, see in json.load(open(os.path.join(ROOT, "tests", "forms.json"))):
         g.goto(BASE + "hosts/team.html#" + tool)
         g.reload()
+        if tool == "legatus":
+            g.select_option("#t-to", label="Other businesses")
         for k, x in v.items():
             g.fill("#t-" + k, x)
         g.click("#tgo")
