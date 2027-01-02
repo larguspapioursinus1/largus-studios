@@ -159,7 +159,7 @@ with sync_playwright() as p:
         page.wait_for_function("!document.getElementById('mj').open")
         page.goto(url + "hosts/?fix")
         q("What can I fix for you?")
-        assert not page.evaluate("document.getElementById('hi').open")
+        assert page.evaluate("document.getElementById('mj').open")
         page.close()
 
         page = new(AI)

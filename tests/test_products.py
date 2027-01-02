@@ -42,21 +42,40 @@ with sync_playwright() as p:
         assert page.is_visible("text=Make a storyboard") and not page.is_visible("#none")
 
         page.goto(url)
-        assert page.is_visible("#top nav a[href='products.html']") or page.evaluate("document.getElementById('hi').open")
+        page.wait_for_timeout(300)
+        assert page.evaluate("document.getElementById('hi') === null"), "nothing may cover the first screen"
+        assert page.is_visible("#top nav a[href='products.html']") and fits()
+        assert page.get_attribute("#go", "class") in ("", None), "he greets in the centre"
+        page.evaluate("document.getElementById('find').scrollIntoView({ behavior: 'instant' })")
+        page.wait_for_function("document.getElementById('go').className === 'side'")
+        page.focus("#needt")
+        page.wait_for_function("document.getElementById('go').className !== ''") if page.evaluate("scrollY > innerHeight") else None
+        for words, goes in (("make my cv", "jack.html#cv"), ("my landlord wants me out", "jack.html#law"), ("a customer sent a complaint", "team.html#service")):
+            page.goto(url)
+            page.fill("#needt", words)
+            page.click("#need button")
+            page.wait_for_url(f"**/{goes}")
+        page.goto(url)
+        page.fill("#needt", "bake me a cake")
+        page.click("#need button")
+        assert page.get_attribute("#rep a >> nth=0", "href") == "jack.html#ask=bake%20me%20a%20cake"
+        page.goto(url)
+        page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
+        page.wait_for_timeout(1000)
+        page.click("#go")
         heard = {}
         for style in ("butler", "easy", "street"):
-            page.click(f"#histyle [data-style={style}]")
+            page.click(f"#talkstyle [data-style={style}]")
             page.wait_for_timeout(300)
             assert page.get_attribute(f"#talkstyle [data-style={style}]", "aria-pressed") == "true"
             heard[style] = page.evaluate("LargusVoice.text('hello')")
             missing = page.evaluate("""async () => { const bad = []; for (const k in WORDS) { if (k === 'example-cap') continue; const r = await fetch(LargusVoice.url(k), { method: 'HEAD' }); if (!r.ok) bad.push(LargusVoice.url(k)); let n = 0; for (let s = 0; s < 40; s += .05) n += LargusVoice.level(k, s); if (!n) bad.push('no waves for ' + k); } return bad; }""")
             assert not missing, missing
         assert len(set(heard.values())) == 3
-        page.click("#yes")
-        page.wait_for_timeout(500)
-        assert "My pleasure" in page.inner_text("#cap")
+        page.wait_for_timeout(300)
+        assert "Sharp" in page.inner_text("#cap") or "majordomo" in page.inner_text("#cap")
         page.click("#talkstyle [data-style=butler]")
-        assert "I shall ask you something" in page.inner_text("#cap")
+        assert "at your service" in page.inner_text("#cap")
         assert fits()
         page.goto(url + "community.html")
         assert page.evaluate("LargusVoice.style") == "butler"
