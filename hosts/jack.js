@@ -74,8 +74,8 @@
   /* #letter is the cover letter, so the letter for government records has its own address */
   const ADDR = id => id === 'letter' ? 'records' : id;
   const open = (id, pre) => { at('#' + ADDR(id)); const f = J.form(id, pre, open); show('I can do that here. Answer what you know.', f); f.querySelector('input,textarea,select')?.focus({ preventScroll: true }); };
-  const pick = (id, pre) => { const b = ce('button', { type: 'button' }, ce('b', { textContent: J.name(id) }), ce('span', { textContent: TOOLS[id].p })); b.onclick = () => open(id, pre); return b; };
-  $('others').append(...J.jobs.filter(j => J.has(j[0]) && !['access', 'consulent', 'probator'].includes(j[0])).map(j => pick(j[0])), ce('a', { href: 'jamaica.html' }, ce('b', { textContent: 'See the Jamaica directory' }), ce('span', { textContent: 'Rentals, repairs and offices, with phone numbers' })));
+  const pick = (id, pre) => { const b = ce('button', { type: 'button' }, ce('b', { textContent: J.name(id) })); b.onclick = () => open(id, pre); return b; };
+  $('others').append(...J.jobs.filter(j => J.has(j[0]) && !['access', 'consulent', 'probator'].includes(j[0])).map(j => pick(j[0])), ce('a', { href: 'jamaica.html' }, ce('b', { textContent: 'See the Jamaica directory' })));
   /* one job on the screen at a time */
   const only = id => { for (const k of ['answer', 'cv', 'letter', 'law', 'more']) $(k).hidden = k !== id; for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); };
   const at = h => { try { if (location.hash !== h) history.replaceState(null, '', h || location.pathname); } catch { } };
