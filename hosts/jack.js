@@ -76,22 +76,26 @@
   const open = (id, pre) => { location.hash === '#' + ADDR(id) || history.replaceState(null, '', '#' + ADDR(id)); const f = J.form(id, pre, open); show('I can do that here. Answer what you know.', f); f.querySelector('input,textarea,select')?.focus({ preventScroll: true }); };
   const pick = (id, pre) => { const b = ce('button', { type: 'button' }, ce('b', { textContent: J.name(id) }), ce('span', { textContent: TOOLS[id].p })); b.onclick = () => open(id, pre); return b; };
   $('others').append(...J.jobs.filter(j => J.has(j[0]) && !['access', 'consulent', 'probator'].includes(j[0])).map(j => pick(j[0])), ce('a', { href: 'jamaica.html' }, ce('b', { textContent: 'See the Jamaica directory' }), ce('span', { textContent: 'Rentals, repairs and offices, with phone numbers' })));
-  const go = (id, h) => { $(id).scrollIntoView(); $(h).focus({ preventScroll: true }); }, WHERE = { cv: ['cv', 'cvh'], letter: ['letter', 'leh'], law: ['law', 'lah'] }, say = t => { $('say').textContent = t; };
+  /* one job on the screen at a time */
+  const only = id => { for (const k of ['answer', 'cv', 'letter', 'law', 'more']) $(k).hidden = k !== id; for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); };
+  const go = (id, h) => { only(id); if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); $(id).scrollIntoView(); $(h).focus({ preventScroll: true }); }, WHERE = { cv: ['cv', 'cvh'], letter: ['letter', 'leh'], law: ['law', 'lah'], more: ['more', 'moh'] }, say = t => { $('say').textContent = t; };
   for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => go(...WHERE[b.dataset.go]);
-  const show = (t, ...k) => { const a = $('answer'); say(t); a.hidden = !k.length; a.replaceChildren(...k); if (k.length) { a.scrollIntoView({ block: 'start' }); a.focus({ preventScroll: true }); } };
-  $('ask').onsubmit = e => {
-    e.preventDefault(); const t = one($('need').value).toLowerCase().replace(/’/g, "'"); if (!t) { $('need').focus(); return; }
+  const show = (t, ...k) => { const a = $('answer'); say(t); only(k.length ? 'answer' : ''); a.replaceChildren(...k); if (k.length) { a.scrollIntoView({ block: 'start' }); a.focus({ preventScroll: true }); } };
+  const answer = () => {
+    const t = one($('need').value).toLowerCase().replace(/’/g, "'"); if (!t) { $('need').focus(); return; }
     if (/\b(kill (?:myself|me|him|her)|suicid\w*|want to die|beat(?:s|ing)? me|rap(?:ed?|ing)|shoot|stabb?\w*|in danger)\b/.test(t)) { show('This is not for a bot. If someone is in danger now, call 119 for the police, or 110 for an ambulance, in Jamaica. Somewhere else? Call your own emergency number.'); return; }
     if (/\b(cover|motivation|application) letter\b|letter.*\b(job|employer)\b/.test(t)) { say('Good. Tell me why you want it, and I put it in order.'); go(...WHERE.letter); return; }
     if (/\b(cv|c\.v|resume|résumé|curriculum|(?:need|want|get|find|looking for|apply for|applying for) (?:a |an |me a )?(?:new )?(?:job|work))\b/.test(t)) { say('A CV, then. Start with your name.'); go('cv', 'name'); return; }
     const l = LAW.find(t); if (l.length) { show(l.length > 1 ? 'I found more than one answer.' : 'Here is what the law says.', ce('h2', { textContent: 'Jack’s answer' }), ...l.slice(0, 3).map(x => ce('div', { className: 'law-a' }, ce('h3', { textContent: x.q }), ...law(x)))); return; }
     const raw = one($('need').value), m = J.find(t); if (m.length === 1) { open(m[0], J.first(m[0], raw)); return; }
     if (m.length) { show('I can do this in more than one way. Which one?', ce('h2', { textContent: 'What do you need most?' }), ce('div', { className: 'cards' }, ...m.map(k => pick(k, J.first(k, raw))))); return; }
-    show('I cannot do that one yet, and I will not pretend. These are the things I can do.', ce('h2', { textContent: 'Tell a person instead' }), ce('p', { textContent: 'Jawad reads what Jack cannot answer. Your question goes in an email that you send yourself.' }), ce('div', { className: 'two' }, ce('a', { className: 'btn', textContent: 'Email my question', href: 'mailto:larguspapioursinus1@gmail.com?subject=' + encodeURIComponent('Question for Jack') + '&body=' + encodeURIComponent(one($('need').value)) })));
+    show('I cannot do that one yet, and I will not pretend.', ce('h2', { textContent: 'Ask for it' }), ce('p', { textContent: 'This opens an email to Jawad with your question in it. You send it yourself. He reads what people ask for, and decides what Jack learns next.' }), ce('div', { className: 'two' }, ce('a', { className: 'btn', textContent: 'Email my question', href: 'mailto:larguspapioursinus1@gmail.com?subject=' + encodeURIComponent('Jack cannot do this yet') + '&body=' + encodeURIComponent(one($('need').value)) }), ce('button', { type: 'button', className: 'btn o', textContent: 'See what he can do', onclick: () => go(...WHERE.more) })));
   };
+  $('ask').onsubmit = e => { e.preventDefault(); answer(); };
 
   /* his voice and his style come from voices.js, when the page has it */
   if (globalThis.LargusVoice?.picker) $('say').before(ce('div', { className: 'vo' }, ce('span', { textContent: 'His voice' }), LargusVoice.picker(() => LargusVoice.say('I am Jack. This is how I sound when I read an answer to you.'))));
   const old = store(s => JSON.parse(s.getItem(KEY) || 'null')); $('paper').value = /-(US|CA|JM|MX|PH)$/i.test(navigator.language) || /Jamaica|America/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'Letter' : 'A4';
-  kept = $('keep').checked = !!old; fill(old || {}); draw(); document.documentElement.classList.add('ready'); const to = () => { const k = location.hash.slice(1); if (Object.hasOwn(WHERE, k)) go(...WHERE[k]); else if (k === 'records') open('letter'); else if (J.has(k)) open(k); }; to(); addEventListener('hashchange', to);
+  kept = $('keep').checked = !!old; fill(old || {}); draw(); document.documentElement.classList.add('ready'); /* Largus sends people here with their own words: jack.html#ask=... */
+  const to = () => { const k = location.hash.slice(1); if (k.startsWith('ask=')) { let w = ''; try { w = one(decodeURIComponent(k.slice(4))).slice(0, 300); } catch { } history.replaceState(null, '', location.pathname); if (w) { $('need').value = w; answer(); } } else if (Object.hasOwn(WHERE, k)) go(...WHERE[k]); else if (k === 'records') open('letter'); else if (J.has(k)) open(k); }; to(); addEventListener('hashchange', to);
 }

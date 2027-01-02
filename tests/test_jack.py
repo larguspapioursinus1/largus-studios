@@ -1,5 +1,5 @@
 """Jack of all trades: a visitor makes a CV and a letter, downloads them, and asks about the law. Needs playwright, python-docx and pdftotext."""
-import functools, http.server, json, os, re, subprocess, sys, tempfile, threading
+import functools, http.server, json, os, re, subprocess, sys, tempfile, threading, urllib.parse
 from pathlib import Path
 import docx
 from playwright.sync_api import sync_playwright
@@ -32,6 +32,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         fits = lambda: page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert fits() and page.input_value("#paper") == "Letter"
         if SHOTS: page.screenshot(path=str(SHOTS / f"jack-{width}-top.png"))
+        assert page.is_visible("#more") and not page.is_visible("#cv"); page.click('[data-go="cv"]'); assert page.is_visible("#cv") and not page.is_visible("#more")
         page.click('#cv [data-out="pdf"]'); assert "name first" in page.inner_text("#cv [data-msg]")
         for k, v in YOU.items(): page.fill("#" + k, v)
         for k, v in JOB.items(): page.fill(f"#jobs [data-f={k}]", v)
@@ -52,7 +53,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         # letters that the PDF does not have open the print window
         page.evaluate("window.print = () => { window.printed = 1; }"); page.fill("#name", "Дмитрий Test"); page.click('#cv [data-out="pdf"]'); page.wait_for_function("window.printed"); page.fill("#name", YOU["name"])
         # the letter
-        page.click('#letter [data-out="pdf"]'); assert "First tell" in page.inner_text("#letter [data-msg]")
+        page.click('[data-go="letter"]'); page.click('#letter [data-out="pdf"]'); assert "First tell" in page.inner_text("#letter [data-msg]")
         page.fill("#co", "Harbour Kitchen"); page.fill("#why", "I like your food"); page.fill("#start", "right away")
         let = page.inner_text("#lep")
         for want in ("Dear team of Harbour Kitchen,", "I would like to work at Harbour Kitchen as line cook.", "I like your food.", "I work as cook at eBay Café & Grill.", "I can start right away.", "Test Person"): assert want in let, (want, let)
@@ -60,7 +61,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         assert d.value.suggested_filename == "Test-Person-letter.docx"
         if SHOTS: page.screenshot(path=str(SHOTS / f"jack-{width}-full.png"), full_page=True)
         # nothing is kept, unless the box is ticked
-        assert page.evaluate("localStorage.length") == 0
+        assert page.evaluate("localStorage.length") == 0; page.click('[data-go="cv"]')
         page.check("#keep"); page.reload(); page.wait_for_selector("html.ready"); assert page.input_value("#name") == YOU["name"] and "eBay" in page.inner_text("#cvp")
         page.click("#addjob"); assert page.locator("#jobs .item").count() == 2
         page.click("#wipe"); page.click("#wipe"); assert page.evaluate("localStorage.length") == 0 and page.input_value("#name") == ""
@@ -71,6 +72,10 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
             else: assert want in page.inner_html("#answer") + page.inner_text("#say"), (ask, want, page.inner_text("#answer"))
             assert fits(), ask
         if SHOTS: page.fill("#need", "my boss fired me without notice"); page.click("#ask .btn"); page.screenshot(path=str(SHOTS / f"jack-{width}-law.png"))
+        # Largus hands somebody over with their own words, also odd ones
+        for ask, want in {"I need more customers": "Write a first letter", "fly me to the moon <b>now</b> 100%": "Ask for it"}.items():
+            page.goto("about:blank"); page.goto(url + "jack.html#ask=" + urllib.parse.quote(ask)); page.wait_for_selector("html.ready"); assert want in page.inner_text("#answer") and page.input_value("#need") == ask and "ask=" not in page.url, ask
+        page.goto("about:blank"); page.goto(url + "jack.html#ask=%E0%A4%A"); page.wait_for_selector("html.ready"); assert page.is_visible("#more")
         # his voice: three ways, and he reads only when asked; the address #law opens the law
         page.evaluate("window.heard = []; LargusVoice.say = t => { heard.push(t); return new Promise(r => setTimeout(r, 300)); }; 0")
         page.fill("#need", "my boss fired me without notice"); page.click("#ask .btn"); assert page.evaluate("heard.length") == 0
