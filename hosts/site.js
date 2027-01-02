@@ -48,7 +48,7 @@
     asked = t.trim(); const s = asked.toLowerCase(); if (!s) return; const w = window.PROBATOR?.want(s); if (w) { $('own').value = ''; state(w); return; }
     if (/^(go |one step |step )?back$|return/.test(s) && trail.length) return tell(trail.pop(), 'step');
     const one = window.EX[trade].find(e => e.img && s.includes(e.name.toLowerCase().replace(/^the /, ''))); if (one) return view(one);
-    if (/\b(cv|resume|résumé)\b|need a job|find (a )?(job|work)/.test(s)) { location.href = 'jack.html#cv'; return; } if (/cover letter/.test(s)) { location.href = 'jack.html#letter'; return; } if (/\b(law|rights?|legal|landlord|evict\w*|fired|police)\b/.test(s)) { location.href = 'jack.html#law'; return; }
+    if (/\b(cv|resume|résumé)\b|need a job|find (a )?(job|work)/.test(s)) { location.href = 'jack.html#cv'; return; } if (/cover letter/.test(s)) { location.href = 'jack.html#letter'; return; } if (/^(know )?(my |the )?(legal )?(rights?|laws?)( in jamaica)?$/.test(s)) { location.href = 'jack.html#law'; return; } if (/\b(law|rights?|legal|landlord|evict\w*|fired|police)\b/.test(s)) { location.href = 'jack.html#ask=' + encodeURIComponent(asked.slice(0, 300)); return; }
     if (/^(products?|bots?|tools)$|\b(show|see|all|your|open|browse|what)\b.*\b(products?|bots|tools)\b/.test(s)) { location.href = 'products.html'; return; }
     if (/majordomo|\bfix\b|\bsolve\b|(have|got) a problem|help me with/.test(s)) return butler(asked);
     if (node === 'yes' || node === 'hello' && /website|web page|my business/.test(s)) { const k = KIND.find(x => x[1].test(s)); if (k) return choose(k[0]); if (node === 'hello') return tell('yes'); }
