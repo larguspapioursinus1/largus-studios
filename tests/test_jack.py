@@ -71,6 +71,12 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
             else: assert want in page.inner_html("#answer") + page.inner_text("#say"), (ask, want, page.inner_text("#answer"))
             assert fits(), ask
         if SHOTS: page.fill("#need", "my boss fired me without notice"); page.click("#ask .btn"); page.screenshot(path=str(SHOTS / f"jack-{width}-law.png"))
+        # his voice: three ways, and he reads only when asked; the address #law opens the law
+        page.evaluate("window.heard = []; LargusVoice.say = t => { heard.push(t); return new Promise(r => setTimeout(r, 300)); }; 0")
+        page.fill("#need", "my boss fired me without notice"); page.click("#ask .btn"); assert page.evaluate("heard.length") == 0
+        read = page.locator("#answer button", has_text="Read it to me").first; read.click(); assert page.locator("#answer button", has_text="Stop").count() == 1 and "2 weeks" in page.evaluate("heard[0]")
+        page.locator("#answer button", has_text="Read it to me").first.wait_for(); page.click('.styles [data-style="street"]'); assert page.evaluate("LargusVoice.style") == "street" and page.evaluate("heard.length") == 2
+        page.evaluate("location.hash = 'law'"); page.wait_for_function("document.activeElement.id === 'lah'"); assert fits()
         # each law entry has all its parts, and its own question finds it
         bad = page.evaluate("JACK_LAW.list.filter(e => !(e.a && e.s && /^https:/.test(e.l[1]) && JACK_LAW.offices[e.o] && JACK_LAW.find(e.q).includes(e))).map(e => e.id)"); assert not bad, bad
         team = (ROOT / "team-data.js").read_text()

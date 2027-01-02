@@ -64,7 +64,7 @@
 
   /* ---- the law ---- */
   const link = (t, u) => ce('a', { textContent: t, href: u, target: '_blank', rel: 'noopener noreferrer' });
-  const hear = e => { const b = ce('button', { type: 'button', className: 'btn o sm', textContent: 'Read it to me' }); b.onclick = () => LargusVoice.say([e.a, ...(e.li || []), e.c].filter(Boolean).join(' ')); return b; };
+  const hear = e => { const b = ce('button', { type: 'button', className: 'btn o sm', textContent: 'Read it to me' }); b.onclick = async () => { if (b.textContent === 'Stop') { LargusVoice.stop(); b.textContent = 'Read it to me'; return; } b.textContent = 'Stop'; await LargusVoice.say([e.a, ...(e.li || []), e.c].filter(Boolean).join('. ').replace(/([.:!?])\. /g, '$1 ')); b.textContent = 'Read it to me'; }; return b; };
   const law = e => { const o = LAW.offices[e.o], cp = ce('button', { type: 'button', className: 'btn o sm', textContent: 'Copy this answer' }); cp.onclick = async () => { try { await navigator.clipboard.writeText(LAW.say(e)); cp.textContent = 'Copied'; } catch { cp.textContent = 'Select the text by hand'; } setTimeout(() => { cp.textContent = 'Copy this answer'; }, 2500); };
     return [ce('p', { textContent: e.a }), ...(e.li ? [ce('ul', {}, ...e.li.map(x => ce('li', { textContent: x })))] : []), ...(e.c ? [ce('p', { textContent: e.c })] : []), ce('p', {}, 'Source: ', link(`${e.l[0]}, ${e.s}`, e.l[1])), ce('p', {}, 'Ask for help: ', link(o[0], o[2]), '. ' + o[1]), ce('p', { className: 'dim', textContent: 'We read this on ' + new Date(LAW.checked).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + '.' }), ce('div', { className: 'b2' }, cp, ...(globalThis.LargusVoice ? [hear(e)] : []))]; };
   $('lawg').append(...LAW.groups.flatMap(g => [ce('h3', { textContent: g }), ...LAW.list.filter(e => e.g === g).map(e => ce('details', {}, ce('summary', { textContent: e.q }), ce('div', {}, ...law(e))))]));
@@ -72,7 +72,7 @@
   /* ---- what does this person need? ---- */
   const TEAM = [['legatus', 'Find customers', 'Legatus writes your first letter', /\b(customers?|clients?|more sales)\b/], ['bookkeeper', 'Know what I earn', 'Bookkeeper works out your profit', /\b(profit|earn(?:ing)?s?|break ?even|price (?:my|for))\b/], ['ceo', 'Know what to do first', 'CEO puts your tasks in order', /\b(first|priorit\w+|too much to do|plan my (?:day|week))\b/], ['studio', 'Plan a website', 'Studio plans your page', /\b(web ?site|web ?page|home ?page)\b/], ['film', 'Make a short video', 'The film crew makes a storyboard', /\b(videos?|tik ?tok|reels?|storyboard|youtube)\b/], ['service', 'Answer a complaint', 'Service writes a calm reply', /\b(complain\w*|angry customer|bad review)\b/], ['herald', 'Check a post or advert', 'Herald checks it before you send it', /\b(post|advert|flyer|caption)\b/], ['appmaker', 'Set out an app', 'App Maker puts your idea on paper', /\b(app|bot|agent)s?\b/], ['grants', 'Get my hurricane grant papers right', 'Grants checks your papers', /\b(grants?|hurricane|melissa)\b/], ['letter', 'Get records from the government', 'Letter writes the request', /\b(records?|access to information|government documents?)\b/]];
   $('others').append(...TEAM.map(([k, t, d]) => ce('a', { href: 'team.html#' + k }, ce('b', { textContent: t }), ce('span', { textContent: d }))), ce('a', { href: 'jamaica.html' }, ce('b', { textContent: 'Find a place in Jamaica' }), ce('span', { textContent: 'Rentals, repairs and offices, with phone numbers' })));
-  const go = (id, h) => { $(id).scrollIntoView(); $(h).focus({ preventScroll: true }); }, WHERE = { cv: ['cv', 'cvh'], letter: ['letter', 'leh'], law: ['law', 'lah'] }, say = t => { $('say').textContent = t; globalThis.LargusVoice?.say?.(t); };
+  const go = (id, h) => { $(id).scrollIntoView(); $(h).focus({ preventScroll: true }); }, WHERE = { cv: ['cv', 'cvh'], letter: ['letter', 'leh'], law: ['law', 'lah'] }, say = t => { $('say').textContent = t; };
   for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => go(...WHERE[b.dataset.go]);
   const show = (t, ...k) => { const a = $('answer'); say(t); a.hidden = !k.length; a.replaceChildren(...k); if (k.length) { a.scrollIntoView({ block: 'start' }); a.focus({ preventScroll: true }); } };
   $('ask').onsubmit = e => {
@@ -86,7 +86,7 @@
   };
 
   /* his voice and his style come from voices.js, when the page has it */
-  if (globalThis.LargusVoice?.picker) $('say').before(LargusVoice.picker());
+  if (globalThis.LargusVoice?.picker) $('say').before(ce('div', { className: 'vo' }, ce('span', { textContent: 'His voice' }), LargusVoice.picker(() => LargusVoice.say('I am Jack. This is how I sound when I read an answer to you.'))));
   const old = store(s => JSON.parse(s.getItem(KEY) || 'null')); $('paper').value = /-(US|CA|JM|MX|PH)$/i.test(navigator.language) || /Jamaica|America/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'Letter' : 'A4';
-  kept = $('keep').checked = !!old; fill(old || {}); draw(); document.documentElement.classList.add('ready'); const h = WHERE[location.hash.slice(1)]; if (h) go(...h);
+  kept = $('keep').checked = !!old; fill(old || {}); draw(); document.documentElement.classList.add('ready'); const h = WHERE[location.hash.slice(1)]; if (h) go(...h); addEventListener('hashchange', () => { const n = WHERE[location.hash.slice(1)]; if (n) go(...n); });
 }
