@@ -73,12 +73,13 @@
   const J = globalThis.JACK_TEAM;
   /* #letter is the cover letter, so the letter for government records has its own address */
   const ADDR = id => id === 'letter' ? 'records' : id;
-  const open = (id, pre) => { location.hash === '#' + ADDR(id) || history.replaceState(null, '', '#' + ADDR(id)); const f = J.form(id, pre, open); show('I can do that here. Answer what you know.', f); f.querySelector('input,textarea,select')?.focus({ preventScroll: true }); };
+  const open = (id, pre) => { at('#' + ADDR(id)); const f = J.form(id, pre, open); show('I can do that here. Answer what you know.', f); f.querySelector('input,textarea,select')?.focus({ preventScroll: true }); };
   const pick = (id, pre) => { const b = ce('button', { type: 'button' }, ce('b', { textContent: J.name(id) }), ce('span', { textContent: TOOLS[id].p })); b.onclick = () => open(id, pre); return b; };
   $('others').append(...J.jobs.filter(j => J.has(j[0]) && !['access', 'consulent', 'probator'].includes(j[0])).map(j => pick(j[0])), ce('a', { href: 'jamaica.html' }, ce('b', { textContent: 'See the Jamaica directory' }), ce('span', { textContent: 'Rentals, repairs and offices, with phone numbers' })));
   /* one job on the screen at a time */
   const only = id => { for (const k of ['answer', 'cv', 'letter', 'law', 'more']) $(k).hidden = k !== id; for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); };
-  const go = (id, h) => { only(id); if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); $(id).scrollIntoView(); $(h).focus({ preventScroll: true }); }, WHERE = { cv: ['cv', 'cvh'], letter: ['letter', 'leh'], law: ['law', 'lah'], more: ['more', 'moh'] }, say = t => { $('say').textContent = t; };
+  const at = h => { try { if (location.hash !== h) history.replaceState(null, '', h || location.pathname); } catch { } };
+  const go = (id, h) => { only(id); at('#' + id); $(id).scrollIntoView(); $(h).focus({ preventScroll: true }); }, WHERE = { cv: ['cv', 'cvh'], letter: ['letter', 'leh'], law: ['law', 'lah'], more: ['more', 'moh'] }, say = t => { $('say').textContent = t; };
   for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => go(...WHERE[b.dataset.go]);
   const show = (t, ...k) => { const a = $('answer'); say(t); only(k.length ? 'answer' : ''); a.replaceChildren(...k); if (k.length) { a.scrollIntoView({ block: 'start' }); a.focus({ preventScroll: true }); } };
   const answer = () => {
@@ -97,5 +98,5 @@
   if (globalThis.LargusVoice?.picker) $('say').before(ce('div', { className: 'vo' }, ce('span', { textContent: 'His voice' }), LargusVoice.picker(() => LargusVoice.say('I am Jack. This is how I sound when I read an answer to you.'))));
   const old = store(s => JSON.parse(s.getItem(KEY) || 'null')); $('paper').value = /-(US|CA|JM|MX|PH)$/i.test(navigator.language) || /Jamaica|America/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'Letter' : 'A4';
   kept = $('keep').checked = !!old; fill(old || {}); draw(); document.documentElement.classList.add('ready'); /* Largus sends people here with their own words: jack.html#ask=... */
-  const to = () => { const k = location.hash.slice(1); if (k.startsWith('ask=')) { let w = ''; try { w = one(decodeURIComponent(k.slice(4))).slice(0, 300); } catch { } history.replaceState(null, '', location.pathname); if (w) { $('need').value = w; answer(); } } else if (Object.hasOwn(WHERE, k)) go(...WHERE[k]); else if (k === 'records') open('letter'); else if (J.has(k)) open(k); }; to(); addEventListener('hashchange', to);
+  const to = () => { const k = location.hash.slice(1); if (k.startsWith('ask=')) { let w = ''; try { w = one(decodeURIComponent(k.slice(4))).slice(0, 300); } catch { } at(''); if (w) { $('need').value = w; answer(); } } else if (Object.hasOwn(WHERE, k)) go(...WHERE[k]); else if (k === 'records') open('letter'); else if (J.has(k)) open(k); }; to(); addEventListener('hashchange', to);
 }
