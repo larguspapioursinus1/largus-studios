@@ -31,7 +31,15 @@ CASES = {
     "film": ({"who": "A baker", "want": "sell bread", "block": "it rains", "turn": "steam in the window"}, ["Scene 1, 0 to 3 seconds\nClose by, no words: It rains."]),
     "bpo": ({"notes": "Spoke to Ann Brown, 06 1234 5678, wants internet at home."}, ["Name: Ann Brown", "Phone: 06 1234 5678", "Email: missing", "Wants: Internet at home", "Ask for: email."]),
     "probator": ({"page": "Price", "did": "See the price", "saw": "Nothing"}, ["What happened: Nothing."]),
-    "polder": ({"inn": "1210", "out": "121", "vat": "21", "home": "700"}, ["VAT to set aside: 189", "after costs and VAT: 900", "after the household: 200"]),
+    "letter": ({"who": "Test Authority", "what": "the water test results", "when": "January to December 2026", "me": "Ann"}, ["I apply under section 7", "The water test results.", "Period covered: January to December 2026", "how they can reach you"]),
+    "checker": ({"what": "Why is everything broken?"}, ["Change: name one authority", "Change: add a period", "you ask for an explanation"]),
+    "deadline": ({"got": "2026-01-05"}, ["They are late", "They had until: Wednesday 4 February 2026", "ask for a review until: Friday 6 March 2026"]),
+    "score": ({"list": "Office A, 2026-01-05, 2026-02-04\nOffice A, 5/1/2026, 5 February 2026\nOffice B, 5 January 2026, no answer"}, ["3 requests: 1 on time, 1 late, 1 no answer", "Office A: 1 on time, 1 late"]),
+    "grants": ({"biz": "Test Shop", "loss": "roof gone"}, ["☐ Valid TRN", "Subject: FASST Biz Grant: Test Shop, St Elizabeth", "am waiting for a decision", "melissabizrelief@miic.gov.jm"]),
+    "desk": ({"q": "how long can they take to answer my records request"}, ["No answer yet", "30 days from the day it receives"]),
+    "interviewer": ({"what": "street light out", "place": "Test Street", "want": "repair it"}, ["Problem: Street light out.", "since when, who it hurts", "call 119"]),
+    "bibliotheek": ({"notes": "Evaporation: water that turns into vapour\nA noun is a naming word"}, ["Water that turns into vapour. What is it?", "Evaporation"]),
+    "polder": ({"inn": "1210", "out": "121", "vat": "21", "home": "700"}, ["VAT to set aside: 189", "after costs and tax: 900", "after the household: 200"]),
     "access": ({"got": "2025-01-03"}, ["Friday 31 January 2025", "Friday 14 February 2025"]),
     "consulent": ({"sent": "2025-08-22"}, ["until Friday 3 October 2025", "may be too late"]),
     "bookkeeper": ({"price": "45", "cost": "15,50", "fix": "900", "n": "40"}, ["Each sale leaves 29.50.", "break even at 31 sales", "is 38.", "Quiet month, 24 sales: you are short 192", "Normal month, 40 sales: 280 stays"]),
@@ -59,13 +67,8 @@ with sync_playwright() as p:
             page.click(f'#teams a[href="#{team[0]}"]')
             page.wait_for_function("n => document.getElementById('h').textContent === n", arg=team[1])
             assert page.locator("#members a").count() == team[2] and fits()
-        live = set(page.evaluate("Object.keys(TOOLS).filter(k => TOOLS[k].open)"))
         everyone = page.evaluate("TEAMS.flatMap(t => t.who)")
-        assert len(everyone) == len(set(everyone)) == 26 and set(CASES) | live == set(everyone) == set(page.evaluate("Object.keys(CREW)")) == set(page.evaluate("Object.keys(TOOLS)"))
-        for key in live:
-            page.goto(url + "team.html#" + key); page.reload()
-            assert page.is_visible("#tlive") and not page.is_visible("#tgo") and fits()
-            assert re.search(r"/cohors/#(help|talk|records|grants|library)$", page.get_attribute("#tlive", "href"))
+        assert len(everyone) == len(set(everyone)) == 26 and set(CASES) == set(everyone) == set(page.evaluate("Object.keys(CREW)")) == set(page.evaluate("Object.keys(TOOLS)"))
         page.goto(url + "team.html#bpo"); page.reload()
         page.fill("#t-notes", "Ann, card 4111 1111 1111 1111")
         page.click("#tgo")
@@ -114,7 +117,15 @@ with sync_playwright() as p:
         # full sentences and numbers with words around them
         SAID = {"legatus": ({"them": "Hibiscus", "saw": "I saw that they have no website", "offer": "i can make one", "me": "my name is jawad"}, ["My name is Jawad.", "noticed that they have no website.", "I can make one."]),
                 "bookkeeper": ({"price": "$45", "cost": "15.50", "fix": "900 per month", "n": "about 40"}, ["Each sale leaves 29.50."]),
-                "polder": ({"inn": "€1.210,00", "out": "121", "vat": "21%", "home": "€ 700"}, ["VAT to set aside: 189"])}
+                "letter": ({"who": "Test Authority", "what": "the water test results", "when": "January to December 2026", "me": "Ann"}, ["I apply under section 7", "The water test results.", "Period covered: January to December 2026", "how they can reach you"]),
+    "checker": ({"what": "Why is everything broken?"}, ["Change: name one authority", "Change: add a period", "you ask for an explanation"]),
+    "deadline": ({"got": "2026-01-05"}, ["They are late", "They had until: Wednesday 4 February 2026", "ask for a review until: Friday 6 March 2026"]),
+    "score": ({"list": "Office A, 2026-01-05, 2026-02-04\nOffice A, 5/1/2026, 5 February 2026\nOffice B, 5 January 2026, no answer"}, ["3 requests: 1 on time, 1 late, 1 no answer", "Office A: 1 on time, 1 late"]),
+    "grants": ({"biz": "Test Shop", "loss": "roof gone"}, ["☐ Valid TRN", "Subject: FASST Biz Grant: Test Shop, St Elizabeth", "am waiting for a decision", "melissabizrelief@miic.gov.jm"]),
+    "desk": ({"q": "how long can they take to answer my records request"}, ["No answer yet", "30 days from the day it receives"]),
+    "interviewer": ({"what": "street light out", "place": "Test Street", "want": "repair it"}, ["Problem: Street light out.", "since when, who it hurts", "call 119"]),
+    "bibliotheek": ({"notes": "Evaporation: water that turns into vapour\nA noun is a naming word"}, ["Water that turns into vapour. What is it?", "Evaporation"]),
+    "polder": ({"inn": "€1.210,00", "out": "121", "vat": "21%", "home": "€ 700"}, ["VAT to set aside: 189"])}
         for key, (answers, expect) in SAID.items():
             page.goto(url + "team.html#" + key); page.reload()
             for k, v in answers.items():
@@ -126,6 +137,43 @@ with sync_playwright() as p:
             page.fill(f"#t-{k}", v)
         page.click("#tgo")
         assert page.locator("#out .bad").count() == 1, "two numbers are a question, not a number"
+        # Jamaica: the questions follow the choice, each letter has the right law, and wrong days are refused
+        def jam(key, picks, answers, ticks=()):
+            page.goto(url + "team.html#" + key); page.reload()
+            for k, v in picks.items():
+                page.select_option(f"#t-{k}", label=v)
+            for k, v in answers.items():
+                page.fill(f"#t-{k}", v)
+            for x in ticks:
+                page.check(f'#fields input[value="{x}"]')
+            page.click("#tgo"); assert fits(), key
+            return page.inner_text("#out")
+        page.goto(url + "team.html#letter"); page.reload()
+        assert page.is_visible("#t-when") and not page.is_visible("#t-got") and not page.is_visible("#t-rev")
+        REV, APP = "They refused, or never answered (internal review)", "The review did not help (appeal to the Tribunal)"
+        base = {"who": "Test Authority", "what": "the minutes of 2026"}
+        out = jam("letter", {"kind": REV}, {**base, "got": "2026-01-05"})
+        assert "sections 30 and 31" in out and "ended on Wednesday 4 February 2026" in out and "counts as a refusal" in out and not page.is_visible("#t-when"), out
+        out = jam("letter", {"kind": REV}, {**base, "got": "2026-01-05", "no": "2026-01-20", "why": "they gave no reason"})
+        assert "On Tuesday 20 January 2026 I was told" in out and "They gave no reason." in out
+        assert "before the step" in jam("letter", {"kind": REV}, {**base, "got": "2026-01-05", "no": "2026-01-02"})
+        recent = page.evaluate("new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10)")
+        assert "still have until" in jam("letter", {"kind": REV}, {**base, "got": recent})
+        out = jam("letter", {"kind": APP}, {**base, "rev": "2026-03-01"})
+        assert "section 32" in out and "Sunday 1 March 2026" in out and page.is_visible("#topen")
+        assert "TRN" in jam("letter", {}, {"who": "A", "what": "records of 123-456-789", "when": "2026"})
+        assert "It is their turn" in jam("deadline", {}, {"got": recent}) and "1 to 30 extra days" in jam("deadline", {}, {"got": recent, "ext": "45"})
+        out = jam("deadline", {}, {"got": "2026-01-05", "ans": "2026-01-20", "rev": "2026-02-01", "dec": "2026-02-20"})
+        assert "Tribunal" in out and "until: Tuesday 21 April 2026" in out, out
+        out = jam("grants", {"type": "Tools of Trade: self-employed", "state": "Refused", "parish": "Another parish"}, {"biz": "Ann Hair", "reach": "876-555-0142"}, ["Valid TRN"])
+        assert "not one of the seven" in out and "- Valid TRN" in out and "Trade licence" not in out and "Tools of Trade Grant: Ann Hair" in out, out
+        mail, wa = page.get_attribute("#tmail", "href"), page.get_attribute("#twa", "href")
+        assert mail.startswith("mailto:melissabizrelief@miic.gov.jm?subject=Tools%20of%20Trade") and "NOT%20TICKED" not in mail + wa and "body=Dear%20Sir" in mail and wa.startswith("https://wa.me/?text=To%3A"), mail
+        assert "do not guess" in jam("desk", {}, {"q": "who will win the election"}) and "do not guess" in jam("desk", {}, {"q": "can I get a passport"})
+        assert "needs a person now" in jam("interviewer", {}, {"what": "the house is on fire"})
+        assert "cannot read line 2" in jam("score", {}, {"list": "A, 2026-01-05\nB yesterday"})
+        out = jam("bpo", {}, {"notes": "Spoke to Ann Brown, 876-555-0142, wants a website"})
+        assert "Phone: 876-555-0142" in out, out
         # the directory
         page.goto(url + "jamaica.html"); page.wait_for_selector("html.ready")
         total = page.evaluate("LARGUS_DIRECTORY.entries.length")
