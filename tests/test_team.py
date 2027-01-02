@@ -79,6 +79,8 @@ with sync_playwright() as p:
             page.wait_for_selector("#one:not([hidden])")
             page.click("#tgo")
             assert page.locator("#out .bad").count() == 1, f"{key}: empty answers must be refused"
+            if key == "legatus":
+                page.select_option("#t-to", label="Other businesses")
             for k, v in answers.items():
                 page.fill(f"#t-{k}", v)
             page.click("#tgo")
@@ -128,6 +130,8 @@ with sync_playwright() as p:
     "polder": ({"inn": "€1.210,00", "out": "121", "vat": "21%", "home": "€ 700"}, ["VAT to set aside: 189"])}
         for key, (answers, expect) in SAID.items():
             page.goto(url + "team.html#" + key); page.reload()
+            if key == "legatus":
+                page.select_option("#t-to", label="Other businesses")
             for k, v in answers.items():
                 page.fill(f"#t-{k}", v)
             page.click("#tgo")
@@ -182,8 +186,13 @@ with sync_playwright() as p:
         assert "888-225-5692" in out and page.get_attribute("#tmail", "href").startswith("mailto:customercare@nwc.com.jm")
         assert "right to repair, replacement or refund" in jam("service", {}, {"wrong": "the fan is broken", "will": "bring a new one", "when": "today", "me": "Ann"})
         assert "right to repair" not in jam("service", {}, {"wrong": "the car was late", "will": "call you", "when": "today", "me": "Ann"})
-        out = jam("legatus", {}, {"them": "Test Shop", "saw": "there is no price on your page", "offer": "a page", "me": "Ann"})
+        out = jam("legatus", {"to": "Other businesses"}, {"them": "Test Shop", "saw": "there is no price on your page", "offer": "a page", "me": "Ann"})
         assert "SHORT, FOR WHATSAPP" in out and "ONE%20REMINDER" not in page.get_attribute("#tmail", "href")
+        out = jam("legatus", {}, {"shop": "Ann Cuts", "offer": "a haircut for J$1,000", "where": "Test Street, Negril", "reach": "876-555-0142", "me": "Ann"})
+        assert "this is Ann of Ann Cuts. A haircut for J$1,000." in out and "YOUR WEEK" in out and "no price" not in out and not page.is_visible("#t-them"), out
+        assert "YOUR%20WEEK" not in page.get_attribute("#twa", "href")
+        out = jam("interviewer", {}, {"what": "the NHT refused my loan", "place": "Kingston", "want": "look at it again"})
+        assert "reasons in writing" in out and "Public Defender" in out and page.get_attribute("#tmail", "href").startswith("mailto:wecare@nht.gov.jm")
         assert "form BRF 1" in jam("scout", {}, {"what": "jerk stall", "where": "Negril"}) and "form BRF 1" not in jam("scout", {}, {"what": "jerk stall", "where": "London, UK"})
         # the directory
         page.goto(url + "jamaica.html"); page.wait_for_selector("html.ready")
