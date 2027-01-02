@@ -3,7 +3,8 @@
 One idea per screen: a picture, a name, a line, two buttons. The walk-through with Largus is one switch in the bar at the bottom.
 
 - `index.html`, `site.js`: the front page and the questions. `words.js`: everything he says.
-- `voice/`: his recordings, made with Kokoro (Apache 2.0), voice am_onyx. Change a text in `words.js` and its recording together.
+- `voice/`: his recordings, made with Kokoro (Apache 2.0). One Largus, three ways of speaking: Butler (`voice/`, bm_george, texts in `words.js`), Easy (`voice/easy/`, am_michael) and Street (`voice/street/`, am_fenrir), texts in `styles.js`. Change a text and its recording together. `voices.js` is the switch that any page can load.
+- `products.html`, `products.js`: every product and tool with one search. Only what works says “Works now”. Test: `python3 tests/test_products.py`.
 - `morning-tide.html`, `plan.html`: the example and its plan.
 - No keys, no cookies, no build. Render: Static Site, publish directory `hosts`.
 - `team.html`: the in-house team. `team-data.js` holds teams and job descriptions, `team-tools.js` one tool for each member (fixed rules, no AI), `team.js` the page. A choice is an address, such as `team.html#scout`. Test: `python3 tests/test_team.py`.
